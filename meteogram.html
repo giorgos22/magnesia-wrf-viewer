@@ -71,8 +71,8 @@
  <div class="wind-alert" id="windAlert" style="display:none"><div class="sock">🚩</div><strong>Ισχυρός άνεμος</strong><small id="windAlertValue">— km/h</small></div>
 </section>
 <div class="controls"><span class="selected-place" id="selectedPlaceLabel"><span class="place-caption">ΠΕΡΙΟΧΗ ΠΡΟΓΝΩΣΗΣ</span><strong>Κωφοί Μαγνησίας</strong></span><label for="timeRange">Χρονική εξέλιξη:</label><input id="timeRange" type="range" min="0" max="47" value="0"><span class="time" id="timeLabel">—</span><button type="button" id="syncNowBtn" class="sync-now">⏱ Τώρα</button><span id="syncStatus" class="sync-status">Αυτόματος συγχρονισμός</span></div>
-<div class="grid"><section class="panel wide"><h2>Υετός & κατακόρυφη νέφωση</h2><p>Υετός (mm/h) · κατανομή νεφών καθ’ ύψος (km) · τύπος φαινομένων</p><canvas id="rainCloudChart" class="rain-cloud-chart"></canvas><div class="chart-legend"><span><i class="legend-rain"></i> Πιθανοί όμβροι (0.2 mm)</span><span><i class="legend-heavy-rain"></i> Έντονη βροχή (4.5 mm)</span><span><i class="legend-storm"></i> Καταιγίδα (&gt; 5.2 mm)</span><span><i class="legend-sleet"></i> Υγρό χιόνι / χιονόνερο</span><span><i class="legend-snow"></i> Χιόνι</span><span>🌫️ Ομίχλη</span><span><i class="legend-cloud"></i> Νέφη WRF (χαμηλά/μεσαία/υψηλά)</span><span class="cloud-source">Συνεχής απεικόνιση από τα 34 κατακόρυφα επίπεδα WRF · χρωματική αναγνώριση είδους υετού & ομίχλης</span></div></section><section class="panel wide"><h2>Θερμοκρασία & αίσθηση καιρού</h2><p>Θερμοκρασία 2 m (°C)</p><canvas id="tempChart"></canvas></section><section class="panel wide"><h2>Άνεμος στα 10 m</h2><p>Ταχύτητα (km/h) · ροή κατεύθυνσης ανέμου με βελάκια (προς τα πού πνέει: ↑Β · →Α · ↓Ν · ←Δ)</p><canvas id="windChart" style="height:230px"></canvas></section></div>
-<footer>MAGNESIA WRF · Πειραματική έκδοση · Οι διευθύνσεις ανέμου είναι μέση επικρατούσα διεύθυνση (προέλευση), ενώ τα βέλη δείχνουν τη φορά ροής προς τα πού πνέει ο άνεμος. Τα σύμβολα νύχτας αλλάζουν αυτόματα με την ώρα. Καταιγίδα και ομίχλη είναι εκτιμήσεις από τα πεδία WRF.</footer></div>
+<div class="grid"><section class="panel wide"><h2>Υετός & κατακόρυφη νέφωση</h2><p>Υετός (mm/h) · κατανομή νεφών καθ’ ύψος (km) · τύπος φαινομένων</p><canvas id="rainCloudChart" class="rain-cloud-chart"></canvas><div class="chart-legend"><span><i class="legend-rain"></i> Πιθανοί όμβροι (0.2 mm)</span><span><i class="legend-heavy-rain"></i> Έντονη βροχή (4.5 mm)</span><span><i class="legend-storm"></i> Καταιγίδα (&gt; 5.2 mm)</span><span><i class="legend-sleet"></i> Υγρό χιόνι / χιονόνερο</span><span><i class="legend-snow"></i> Χιόνι</span><span>🌫️ Ομίχλη</span><span><i class="legend-cloud"></i> Νέφη WRF (χαμηλά/μεσαία/υψηλά)</span><span class="cloud-source">Συνεχής απεικόνιση από τα 34 κατακόρυφα επίπεδα WRF · χρωματική αναγνώριση είδους υετού & ομίχλης</span></div></section><section class="panel wide"><h2>Θερμοκρασία & αίσθηση καιρού</h2><p>Θερμοκρασία 2 m (°C)</p><canvas id="tempChart"></canvas></section><section class="panel wide"><h2>Άνεμος στα 10 m</h2><p>Ταχύτητα (km/h) · κατεύθυνση ροής ανέμου με βελάκια (προς τα πού πνέει)</p><canvas id="windChart" style="height:230px"></canvas></section></div>
+<footer>MAGNESIA WRF · Πειραματική έκδοση · Οι διευθύνσεις ανέμου είναι μέση επικρατούσα διεύθυνση. Τα σύμβολα νύχτας αλλάζουν αυτόματα με την ώρα. Καταιγίδα και ομίχλη είναι εκτιμήσεις από τα πεδία WRF.</footer></div>
 <script>
 const $=id=>document.getElementById(id);
 let data=null;
@@ -96,6 +96,7 @@ const REGIONS=[
  {name:'Μηλίνα',lat:39.16919,lon:23.23575}
 ];
 let selectedRegion=REGIONS[0];
+// Τα timestamps του WRF χωρίς ζώνη θεωρούνται UTC. Η παρουσία Z/offset διατηρείται.
 function parseWRFTime(value){const raw=String(value??'').trim();if(!raw)return null;const hasZone=/(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);const d=new Date(hasZone?raw:raw+'Z');return Number.isNaN(d.getTime())?null:d;}
 const ATHENS_TZ='Europe/Athens';
 const fmt=s=>{const d=parseWRFTime(s);return d?d.toLocaleString('el-GR',{timeZone:ATHENS_TZ,weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):String(s??'').replace('T',' | ')};
@@ -246,6 +247,7 @@ function dewPointApproxC(tc, rhPct){
  return (b*gamma)/(a-gamma);
 }
 
+// --- ΣΥΝΔΕΣΗ ΜΕ ΑΡΧΕΙΟ ΜΙΚΡΟΦΥΣΙΚΗΣ ΧΙΟΝΙΟΥ (wrf_data_snow.js) ---
 function getSnowSourceObject(){
  return window.WRF_DATA_SNOW || window.WRF_SNOW_DATA || window.SNOW_DATA || null;
 }
@@ -484,6 +486,7 @@ function computeSnowPhysics(d){
    ? modelDirectCm
    : (solidMm * snowFrac * slr);
 
+  // Η χιονόστρωση/νέα χιονόπτωση μετράται έως 0.5°C εκτός αν το στηρίζει το Td ή το επίπεδο παγοποίησης
   const accAllowed = t2 <= maxTempForSnow || (frzSupportsHigherT && t2 <= 2.0) || (dewSupportsHigherT && t2 <= 1.5);
   const accFactor = accAllowed ? (t2 > maxTempForSnow ? 0.65 : 1.0) : 0.0;
   const freshCm = rawFreshCm * accFactor;
@@ -573,14 +576,13 @@ function current(){
  if(wind>=45){$('wxText').textContent=label+' · Δυνατός άνεμος'}
 }
 function draw(id,values,color,opt={}){let c=$(id);if(!c||!Array.isArray(values)||!values.length)return;let ctx=c.getContext('2d'),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight),dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);let a=values.map(Number).filter(Number.isFinite);if(!a.length)return;let min=opt.min??Math.min(...a),max=opt.max??Math.max(...a);if(max===min){max++;min--}let ex=(max-min)*.12;min-=ex;max+=ex;let p={l:42,r:12,t:12,b:28},pw=w-p.l-p.r,ph=h-p.t-p.b,x=i=>p.l+i/(values.length-1||1)*pw,y=v=>p.t+(max-v)/(max-min)*ph;ctx.font='11px system-ui';ctx.fillStyle='#91a8bf';ctx.strokeStyle='#2a4058';for(let k=0;k<=4;k++){let v=min+(max-min)*k/4,yy=y(v);ctx.beginPath();ctx.moveTo(p.l,yy);ctx.lineTo(w-p.r,yy);ctx.stroke();ctx.fillText(v.toFixed(0),4,yy+4)}ctx.beginPath();values.forEach((v,i)=>i?ctx.lineTo(x(i),y(+v)):ctx.moveTo(x(i),y(+v)));ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();ctx.lineTo(x(values.length-1),h-p.b);ctx.lineTo(x(0),h-p.b);ctx.closePath();ctx.fillStyle=color+'22';ctx.fill();let step=Math.max(1,Math.floor(values.length/6));for(let i=0;i<values.length;i+=step){ctx.fillStyle='#91a8bf';ctx.fillText(parseWRFTime(data.times[i]).toLocaleTimeString('el-GR',{timeZone:ATHENS_TZ,hour:'2-digit',hourCycle:'h23'}),Math.max(p.l,Math.min(w-35,x(i)-13)),h-7)}let i=+$('timeRange').value;ctx.beginPath();ctx.arc(x(i),y(+values[i]),4,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=color;ctx.stroke()}
-
 function drawWindChart(id,speeds,dirsDeg){
  let c=$(id);if(!c||!Array.isArray(speeds)||!speeds.length)return;
  let ctx=c.getContext('2d'),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight),dpr=window.devicePixelRatio||1;
  c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  let a=speeds.map(Number).filter(Number.isFinite);if(!a.length)return;
  let min=0,max=Math.max(10,Math.ceil(Math.max(...a)*1.18/5)*5);
- let p={l:44,r:18,t:28,b:30},pw=w-p.l-p.r,ph=h-p.t-p.b;
+ let p={l:44,r:16,t:24,b:30},pw=w-p.l-p.r,ph=h-p.t-p.b;
  const n=speeds.length;
  const x=i=>p.l+(i/(n-1||1))*pw;
  const y=v=>p.t+(max-v)/(max-min)*ph;
@@ -598,51 +600,26 @@ function drawWindChart(id,speeds,dirsDeg){
  ctx.lineTo(x(n-1),p.t+ph);ctx.lineTo(x(0),p.t+ph);ctx.closePath();
  ctx.fillStyle='#42d9ff22';ctx.fill();
 
- const sel=+$('timeRange').value;
  const arrowEvery=Math.max(1,Math.ceil(n/24));
- const indicesToDraw=[];
- for(let i=0;i<n;i+=arrowEvery)indicesToDraw.push(i);
- if(sel>=0&&sel<n&&!indicesToDraw.includes(sel))indicesToDraw.push(sel);
-
- const drawFlowArrow=(ax,ay,fromDeg,sp,isSelected)=>{
-  if(!Number.isFinite(fromDeg))return;
-  const towardDeg=(((fromDeg+180)%360)+360)%360;
-  const rad=towardDeg*Math.PI/180;
-  const len=isSelected?7.5:6;
-  const head=isSelected?4.4:3.6;
-  const color=isSelected?'#ffffff':(sp>=45?'#fbbf24':'#7dd3fc');
-
-  ctx.save();
-  ctx.translate(ax,ay);
-  ctx.rotate(rad);
-  ctx.strokeStyle=color;
-  ctx.fillStyle=color;
-  ctx.lineWidth=isSelected?2.2:1.7;
-  ctx.lineCap='round';
-  ctx.lineJoin='round';
-
-  ctx.beginPath();
-  ctx.moveTo(0,len);
-  ctx.lineTo(0,-len);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(-head,-len+head*1.1);
-  ctx.lineTo(0,-len-0.5);
-  ctx.lineTo(head,-len+head*1.1);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
- };
-
- for(const i of indicesToDraw){
+ for(let i=0;i<n;i+=arrowEvery){
   const sp=Number(speeds[i])||0;
   const fromDeg=Number(dirsDeg?.[i]);
   if(!Number.isFinite(fromDeg))continue;
-  const isSelected=i===sel;
+  const towardDeg=(fromDeg+180)%360;
+  const rad=towardDeg*Math.PI/180;
+  const ay=Math.max(p.t-11,Math.min(p.t+ph-12,y(sp)-12));
   const ax=x(i);
-  const ay=Math.max(p.t-11,Math.min(p.t+ph-12,y(sp)-14));
-  drawFlowArrow(ax,ay,fromDeg,sp,isSelected);
+  ctx.save();
+  ctx.translate(ax,ay);
+  ctx.rotate(rad);
+  ctx.strokeStyle=sp>=45?'#fbbf24':'#7dd3fc';
+  ctx.fillStyle=sp>=45?'#fbbf24':'#7dd3fc';
+  ctx.lineWidth=1.6;
+  ctx.beginPath();
+  ctx.moveTo(0,5.5);ctx.lineTo(0,-5.5);
+  ctx.moveTo(-3.5,-1.5);ctx.lineTo(0,-5.8);ctx.lineTo(3.5,-1.5);
+  ctx.stroke();
+  ctx.restore();
  }
 
  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#91a8bf';
@@ -651,21 +628,9 @@ function drawWindChart(id,speeds,dirsDeg){
   ctx.fillText(parseWRFTime(data.times[i]).toLocaleTimeString('el-GR',{timeZone:ATHENS_TZ,hour:'2-digit',hourCycle:'h23'}),Math.max(p.l+10,Math.min(w-p.r-10,x(i))),h-7);
  }
 
- if(sel>=0&&sel<n){
-  const curFrom=Number(dirsDeg?.[sel]);
-  const curToward=Number.isFinite(curFrom)?(((curFrom+180)%360)+360)%360:null;
-  ctx.beginPath();ctx.arc(x(sel),y(+speeds[sel]),4.5,0,Math.PI*2);
-  ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#42d9ff';ctx.lineWidth=2;ctx.stroke();
-  if(curToward!==null){
-   ctx.save();
-   ctx.font='600 10.5px system-ui';
-   ctx.fillStyle='#cbd5e1';
-   ctx.textAlign='right';
-   ctx.textBaseline='top';
-   ctx.fillText(`Ροή προς: ${windCompass(curToward)} (${Math.round(curToward)}°)`,p.l+pw,4);
-   ctx.restore();
-  }
- }
+ let sel=+$('timeRange').value;
+ ctx.beginPath();ctx.arc(x(sel),y(+speeds[sel]),4.5,0,Math.PI*2);
+ ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#42d9ff';ctx.lineWidth=2;ctx.stroke();
 }
 
 function drawRainCloud(){
@@ -798,6 +763,7 @@ function drawRainCloud(){
   }
  });
 
+
  const sel=+$('timeRange').value,xx=x(sel);
  ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#f2f7fb';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(xx,pt);ctx.lineTo(xx,pt+ph);ctx.stroke();ctx.restore();
  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#a9bfd2';
@@ -903,7 +869,7 @@ function renderSummary(){
  $('summaryDays').innerHTML=ranges.map(r=>makeDayCard(r.start,r.end,r.dayNo)).join('');
  const first=parseWRFTime(data.times[0]),last=parseWRFTime(data.times[data.times.length-1]);
  const stamp=v=>v.toLocaleString('el-GR',{timeZone:ATHENS_TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
- const stampUTC=v=>v.toLocaleString('el-GR',{timeZone:UTC',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ const stampUTC=v=>v.toLocaleString('el-GR',{timeZone:'UTC',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
  const meta=window.WRF_DATA?.meta||{};
  const generated=meta.generated_at?new Date(meta.generated_at):null;
  const sp=data.snowPhysics;
