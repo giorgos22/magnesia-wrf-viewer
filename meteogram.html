@@ -534,6 +534,7 @@ function current(){
  let i=+$('timeRange').value,t=Number(data.temp_c[i]),wind=Number(data.wind_ms[i])*3.6,rh=Number(data.rh_pct?.[i]??0),rain=Math.max(0,Number(data.rain_mm[i]??0)),cloud=Number(data.cloud_pct[i]??0);
  $('timeLabel').textContent=fmt(data.times[i]);$('mTemp').textContent=num(t)+'°';$('mWind').textContent=num(wind,0);$('mRh').textContent=num(rh,0);
  const snowNow=isSnowfall(t,rain,i);
+ const wetSnowNow=isWetSnowfall(t,rain,i);
  $('mRainLabel').textContent=snowNow?'Χιονόπτωση στο βήμα':'Υετός στο βήμα';
  $('mRainUnit').textContent=snowNow?'cm':'mm';
  $('mRain').textContent=snowNow?num(rainToSnowCm(rain,i),1):num(rain,2);
@@ -561,7 +562,6 @@ function current(){
  }
  renderWxVisual($('wxIcon'),icon,isNight(i),46);$('wxText').textContent=label;
  const bft=beaufort(wind),dir=windCompass(Number(data.wind_dir_deg[i]||0));
- const wetSnowNow = isWetSnowfall(t, rain, i);
  let detailTxt='Νεφοκάλυψη '+num(cloud,0)+'% · Υγρασία '+num(rh,0)+'% · Άνεμος '+dir+' · '+bft+' Bft · '+(snowNow?(wetSnowNow?'Υγρό χιόνι ':'Χιόνι ')+num(rainToSnowCm(rain,i),1)+' cm':'Υετός '+num(rain,2)+' mm');
  const sp=data.snowPhysics;
  if(sp && sp.active){
@@ -652,6 +652,8 @@ function drawRainCloud(){
   const z0=heights[k],z1=heights[k+1],a=z1===z0?0:(km-z0)/(z1-z0);
   return Math.max(0,Math.min(100,(Number(row[k])||0)*(1-a)+(Number(row[k+1])||0)*a));
  };
+ const cacheKey = `${selectedRegion.name}|${n}|${w}|${h}`;
+ if (!drawRainCloud._cache || drawRainCloud._cache.key !== cacheKey) {
  const iw=Math.max(180,n*5),ih=190;
  const img=ctx.createImageData(iw,ih);
  for(let py=0;py<ih;py++){
@@ -687,8 +689,10 @@ function drawRainCloud(){
  }
  const off=document.createElement('canvas');off.width=iw;off.height=ih;
  off.getContext('2d').putImageData(img,0,0);
+ drawRainCloud._cache = { key: cacheKey, canvas: off };
+ }
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.drawImage(off,pl,pt,pw,ph);ctx.restore();
+ ctx.drawImage(drawRainCloud._cache.canvas,pl,pt,pw,ph);ctx.restore();
 
  for(let i=0;i<n;i++){
   const left=i===0?pl:(x(i-1)+x(i))/2,right=i===n-1?pl+pw:(x(i)+x(i+1))/2;
@@ -758,24 +762,7 @@ function drawRainCloud(){
    }
   }
  });
- // Νυχτερινό φεγγάρι στα διαστήματα χωρίς φαινόμενα / πυκνά νέφη
- for(let i=0;i<n;i++){
-  const v=Math.max(0,Number(data.rain_mm[i])||0);
-  const c=Number(data.cloud_pct[i]??0);
-  if(isNight(i) && v<0.1 && c<35 && !isFogCondition(i)){
-   const mx=x(i), my=pt+15;
-   ctx.save();
-   ctx.fillStyle='#fde047';
-   ctx.beginPath();
-   ctx.arc(mx,my,5.2,0,Math.PI*2);
-   ctx.fill();
-   ctx.fillStyle='#081a2c';
-   ctx.beginPath();
-   ctx.arc(mx+2.3,my-1.3,4.5,0,Math.PI*2);
-   ctx.fill();
-   ctx.restore();
-  }
- }
+
 
  const sel=+$('timeRange').value,xx=x(sel);
  ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#f2f7fb';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(xx,pt);ctx.lineTo(xx,pt+ph);ctx.stroke();ctx.restore();
@@ -1048,7 +1035,6 @@ function renderSummary(){
 function openSummary(){if(!data){$('statusText').innerHTML='<strong>Τα δεδομένα WRF δεν είναι ακόμη διαθέσιμα.</strong>';return}renderSummary();$('summaryBackdrop').classList.add('open');$('summaryBackdrop').setAttribute('aria-hidden','false')}
 function closeSummary(){$('summaryBackdrop').classList.remove('open');$('summaryBackdrop').setAttribute('aria-hidden','true')}
 
-$('timeRange').addEventListener('input',current);$('timeRange').addEventListener('change',render);
 function renderRegionChoices(){
  $('regionsGrid').innerHTML=REGIONS.map((r,i)=>`<button class="region-choice ${r===selectedRegion?'active':''}" data-region="${i}"><span>${r.name}<small>${r.lat.toFixed(5)}°N · ${r.lon.toFixed(5)}°E</small></span><span class="check">${r===selectedRegion?'✓':''}</span></button>`).join('');
  $('regionsGrid').querySelectorAll('[data-region]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -1076,7 +1062,7 @@ $('summaryNextRegion').addEventListener('click',()=>stepSummaryRegion(1));
 
 function openRegions(){renderRegionChoices();$('regionsBackdrop').classList.add('open');$('regionsBackdrop').setAttribute('aria-hidden','false')}
 function closeRegions(){$('regionsBackdrop').classList.remove('open');$('regionsBackdrop').setAttribute('aria-hidden','true')}
-$('timeRange').addEventListener('input',()=>{autoFollowNow=false;$('syncStatus').textContent='Χειροκίνητη επιλογή ώρας';current()});
+$('timeRange').addEventListener('input',()=>{autoFollowNow=false;$('syncStatus').textContent='Χειροκίνητη επιλογή ώρας';render()});
 $('syncNowBtn').addEventListener('click',()=>{autoFollowNow=true;syncSliderToNow()});
 setInterval(()=>{if(autoFollowNow&&data)syncSliderToNow()},60000);
 $('summaryBtn').addEventListener('click',openSummary);$('regionsBtn').addEventListener('click',openRegions);$('regionsClose').addEventListener('click',closeRegions);$('regionsBackdrop').addEventListener('click',e=>{if(e.target===$('regionsBackdrop'))closeRegions()});$('summaryClose').addEventListener('click',closeSummary);$('summaryBackdrop').addEventListener('click',e=>{if(e.target===$('summaryBackdrop'))closeSummary()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSummary();closeRegions()}});window.addEventListener('resize',()=>{if(data)render()});loadEmbeddedWRF();
