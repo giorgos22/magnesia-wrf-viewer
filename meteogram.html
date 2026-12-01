@@ -71,13 +71,13 @@
  <div class="wind-alert" id="windAlert" style="display:none"><div class="sock">🚩</div><strong>Ισχυρός άνεμος</strong><small id="windAlertValue">— km/h</small></div>
 </section>
 <div class="controls"><span class="selected-place" id="selectedPlaceLabel"><span class="place-caption">ΠΕΡΙΟΧΗ ΠΡΟΓΝΩΣΗΣ</span><strong>Κωφοί Μαγνησίας</strong></span><label for="timeRange">Χρονική εξέλιξη:</label><input id="timeRange" type="range" min="0" max="47" value="0"><span class="time" id="timeLabel">—</span><button type="button" id="syncNowBtn" class="sync-now">⏱ Τώρα</button><span id="syncStatus" class="sync-status">Αυτόματος συγχρονισμός</span></div>
-<div class="grid"><section class="panel wide"><h2>Υετός & κατακόρυφη νέφωση</h2><p>Υετός (mm/h) · κατανομή νεφών καθ’ ύψος (km) · τύπος φαινομένων</p><canvas id="rainCloudChart" class="rain-cloud-chart"></canvas><div class="chart-legend"><span><i class="legend-rain"></i> Πιθανοί όμβροι (0.2 mm)</span><span><i class="legend-heavy-rain"></i> Έντονη βροχή (4.5 mm)</span><span><i class="legend-storm"></i> Καταιγίδα (&gt; 5.2 mm)</span><span><i class="legend-sleet"></i> Χιονόνερο</span><span><i class="legend-snow"></i> Χιόνι</span><span>🌫️ Ομίχλη</span><span><i class="legend-cloud"></i> Νέφη WRF (χαμηλά/μεσαία/υψηλά)</span><span class="cloud-source">Συνεχής απεικόνιση από τα 34 κατακόρυφα επίπεδα WRF · χρωματική αναγνώριση είδους υετού & ομίχλης</span></div></section><section class="panel wide"><h2>Θερμοκρασία & αίσθηση καιρού</h2><p>Θερμοκρασία 2 m (°C)</p><canvas id="tempChart"></canvas></section><section class="panel wide"><h2>Άνεμος στα 10 m</h2><p>Ταχύτητα (km/h) · κατεύθυνση ροής ανέμου με βελάκια (προς τα πού πνέει)</p><canvas id="windChart" style="height:230px"></canvas></section></div>
+<div class="grid"><section class="panel wide"><h2>Υετός & κατακόρυφη νέφωση</h2><p>Υετός (mm/h) · κατανομή νεφών καθ’ ύψος (km) · τύπος φαινομένων</p><canvas id="rainCloudChart" class="rain-cloud-chart"></canvas><div class="chart-legend"><span><i class="legend-rain"></i> Πιθανοί όμβροι (0.2 mm)</span><span><i class="legend-heavy-rain"></i> Έντονη βροχή (4.5 mm)</span><span><i class="legend-storm"></i> Καταιγίδα (&gt; 5.2 mm)</span><span><i class="legend-sleet"></i> Υγρό χιόνι / χιονόνερο</span><span><i class="legend-snow"></i> Χιόνι</span><span>🌫️ Ομίχλη</span><span><i class="legend-cloud"></i> Νέφη WRF (χαμηλά/μεσαία/υψηλά)</span><span class="cloud-source">Συνεχής απεικόνιση από τα 34 κατακόρυφα επίπεδα WRF · χρωματική αναγνώριση είδους υετού & ομίχλης</span></div></section><section class="panel wide"><h2>Θερμοκρασία & αίσθηση καιρού</h2><p>Θερμοκρασία 2 m (°C)</p><canvas id="tempChart"></canvas></section><section class="panel wide"><h2>Άνεμος στα 10 m</h2><p>Ταχύτητα (km/h) · κατεύθυνση ροής ανέμου με βελάκια (προς τα πού πνέει)</p><canvas id="windChart" style="height:230px"></canvas></section></div>
 <footer>MAGNESIA WRF · Πειραματική έκδοση · Οι διευθύνσεις ανέμου είναι μέση επικρατούσα διεύθυνση. Τα σύμβολα νύχτας αλλάζουν αυτόματα με την ώρα. Καταιγίδα και ομίχλη είναι εκτιμήσεις από τα πεδία WRF.</footer></div>
 <script>
 const $=id=>document.getElementById(id);
 let data=null;
 const REGIONS=[
- {name:'Κωφοί Μαγνησίας',lat:39.13153,lon:22.72824},
+ {name:'Κωφοί Μαγνησίας',lat:39.10455,lon:22.72830},
  {name:'Όθρυς (1200 μ.)',lat:39.07529,lon:22.70807},
  {name:'Ανάβρα',lat:39.13121,lon:22.55432},
  {name:'Βρύναινα Μαγνησίας',lat:39.07538,lon:22.82974},
@@ -88,7 +88,7 @@ const REGIONS=[
  {name:'Βελεστίνο',lat:39.39014,lon:22.74817},
  {name:'Νέα Αγχίαλος',lat:39.29574,lon:22.82968},
  {name:'Βόλος',lat:39.35867,lon:22.95178},
- {name:'Πορταριά',lat:39.39009,lon:22.99258},
+ {name:'Πορταριά',lat:39.40136,lon:22.97223},
  {name:'Μακρινίτσα',lat:39.39009,lon:22.99258},
  {name:'Χάνια Πηλίου',lat:39.38997,lon:23.07404},
  {name:'Ζαγορά',lat:39.45285,lon:23.11502},
@@ -345,6 +345,17 @@ function hasAnySnowSignal(d){
  return false;
 }
 
+function isWetSnowfall(t, rain, i = null){
+ const r = Number(rain) || 0;
+ const temp = Number(t);
+ if(r < 0.15) return false;
+ const frac = (i !== null && data?.snowPhysics?.snowFracSeries?.[i] !== undefined)
+  ? Number(data.snowPhysics.snowFracSeries[i])
+  : 0;
+ if(frac > 0 && frac < 0.35 && temp <= 2.5) return true;
+ return temp > 0.2 && temp <= 2.2;
+}
+
 function isSnowfall(t, rain, i = null){
  const r = Number(rain) || 0;
  const temp = Number(t);
@@ -526,30 +537,32 @@ function current(){
  $('mRainLabel').textContent=snowNow?'Χιονόπτωση στο βήμα':'Υετός στο βήμα';
  $('mRainUnit').textContent=snowNow?'cm':'mm';
  $('mRain').textContent=snowNow?num(rainToSnowCm(rain,i),1):num(rain,2);
- let icon='☀️',label='Αίθριος καιρός';
- if(snowNow){icon='❄️';label='Χιονόπτωση'}
+ const nightNow = isNight(i);
+ let icon=nightNow?'🌙':'☀️', label=nightNow?'Ξαστεριά':'Αίθριος καιρός';
+ if(snowNow){icon='❄️';label=wetSnowNow?'Υγρό χιόνι':'Χιονόπτωση'}
  else if(t<=2.2 && rain>=0.2){icon='SLEET';label='Χιονόνερο'}
  else{
   if(rain>5.2){icon='⛈️';label='Καταιγίδα'}
   else if(rain>=4.5){icon='🌧️';label='Έντονη βροχή'}
   else if(rain>=0.2){
    if(rain<=0.6){
-    icon=(cloud>=71)?'SHOWER_CLOUD_DROP':'SHOWER_SUN_DROP';
+    icon=(cloud>=71||nightNow)?'SHOWER_CLOUD_DROP':'SHOWER_SUN_DROP';
     label='Πιθανοί όμβροι';
    }else{
-    icon=(cloud>=80)?'🌧️':'🌦️';
+    icon=(cloud>=80)?'🌧️':(nightNow?'SHOWER_CLOUD_DROP':'🌦️');
     label='Βροχή';
    }
   }
   else if(isFogCondition(i)){icon='🌫️';label='Ομίχλη (νέφωση ~400 m)'}
   else if(cloud>=85){icon='☁️';label='Νεφελώδης'}
-  else if(cloud>=70){icon='⛅';label='Ήλιος με νεφώσεις'}
-  else if(cloud>=35){icon='🌤️';label='Ήλιος με λίγα νέφη'}
-  else if(cloud>=15){icon='🌥️';label='Λίγες νεφώσεις'}
+  else if(cloud>=70){icon=nightNow?'☁️':'⛅';label=nightNow?'Αρκετές νεφώσεις':'Ήλιος με νεφώσεις'}
+  else if(cloud>=35){icon=nightNow?'🌙':'🌤️';label=nightNow?'Λίγα σύννεφα (ξαστεριά)':'Ήλιος με λίγα νέφη'}
+  else if(cloud>=15){icon=nightNow?'🌙':'🌥️';label=nightNow?'Αραιά νέφη (ξαστεριά)':'Λίγες νεφώσεις'}
  }
  renderWxVisual($('wxIcon'),icon,isNight(i),46);$('wxText').textContent=label;
  const bft=beaufort(wind),dir=windCompass(Number(data.wind_dir_deg[i]||0));
- let detailTxt='Νεφοκάλυψη '+num(cloud,0)+'% · Υγρασία '+num(rh,0)+'% · Άνεμος '+dir+' · '+bft+' Bft · '+(snowNow?'Χιόνι '+num(rainToSnowCm(rain,i),1)+' cm':'Υετός '+num(rain,2)+' mm');
+ const wetSnowNow = isWetSnowfall(t, rain, i);
+ let detailTxt='Νεφοκάλυψη '+num(cloud,0)+'% · Υγρασία '+num(rh,0)+'% · Άνεμος '+dir+' · '+bft+' Bft · '+(snowNow?(wetSnowNow?'Υγρό χιόνι ':'Χιόνι ')+num(rainToSnowCm(rain,i),1)+' cm':'Υετός '+num(rain,2)+' mm');
  const sp=data.snowPhysics;
  if(sp && sp.active){
   const stepCm=Number(sp.freshSeries?.[i]??0);
@@ -678,9 +691,8 @@ function drawRainCloud(){
  ctx.drawImage(off,pl,pt,pw,ph);ctx.restore();
 
  for(let i=0;i<n;i++){
-  const d=parseWRFTime(data.times[i]),hr=d?athensHour(d)+athensMinute(d)/60:12;
-  if(hr>=7&&hr<17.5){
-   const left=i===0?pl:(x(i-1)+x(i))/2,right=i===n-1?pl+pw:(x(i)+x(i+1))/2;
+  const left=i===0?pl:(x(i-1)+x(i))/2,right=i===n-1?pl+pw:(x(i)+x(i+1))/2;
+  if(!isNight(i)){
    ctx.fillStyle='rgba(255,225,140,.045)';ctx.fillRect(left,pt,right-left,ph);
   }
  }
@@ -719,7 +731,9 @@ function drawRainCloud(){
   if(v>0.02){
    const yy=yRain(v),xx=x(i)-barW/2;
    let fill='rgba(56,189,248,.90)';
-   if(isSnowfall(t,v,i)){
+   if(isWetSnowfall(t,v,i)){
+    fill='rgba(45,212,191,.94)';
+   }else if(isSnowfall(t,v,i)){
     fill='rgba(244,114,182,.95)';
    }else if(t<=2.2){
     fill='rgba(45,212,191,.94)';
@@ -744,13 +758,30 @@ function drawRainCloud(){
    }
   }
  });
+ // Νυχτερινό φεγγάρι στα διαστήματα χωρίς φαινόμενα / πυκνά νέφη
+ for(let i=0;i<n;i++){
+  const v=Math.max(0,Number(data.rain_mm[i])||0);
+  const c=Number(data.cloud_pct[i]??0);
+  if(isNight(i) && v<0.1 && c<35 && !isFogCondition(i)){
+   const mx=x(i), my=pt+15;
+   ctx.save();
+   ctx.fillStyle='#fde047';
+   ctx.beginPath();
+   ctx.arc(mx,my,5.2,0,Math.PI*2);
+   ctx.fill();
+   ctx.fillStyle='#081a2c';
+   ctx.beginPath();
+   ctx.arc(mx+2.3,my-1.3,4.5,0,Math.PI*2);
+   ctx.fill();
+   ctx.restore();
+  }
+ }
+
  const sel=+$('timeRange').value,xx=x(sel);
  ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#f2f7fb';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(xx,pt);ctx.lineTo(xx,pt+ph);ctx.stroke();ctx.restore();
  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#a9bfd2';
  const step=Math.max(1,Math.ceil(n/8));
  for(let i=0;i<n;i+=step)ctx.fillText(parseWRFTime(data.times[i]).toLocaleTimeString('el-GR',{timeZone:ATHENS_TZ,hour:'2-digit',hourCycle:'h23'}),x(i),h-7);
-
-
 }
 function render(){if(!data)return;computeSnowPhysics(data);current();draw('tempChart',data.temp_c,'#ffd34e');drawWindChart('windChart',data.wind_ms.map(x=>x*3.6),data.wind_dir_deg);drawRainCloud()}
 function valid(o){let keys=['times','temp_c','wind_ms','wind_dir_deg','rain_mm','cloud_pct','psfc_hpa'];for(let k of keys)if(!Array.isArray(o[k]))throw Error('Λείπει το πεδίο '+k);let n=o.times.length;if(!n||keys.some(k=>o[k].length!==n))throw Error('Οι χρονοσειρές πρέπει να έχουν ίδιο πλήθος τιμών.');if(!Array.isArray(o.rh_pct))o.rh_pct=Array(n).fill(70);if(Array.isArray(o.rain_mm))o.rain_mm=o.rain_mm.map(v=>Math.max(0,Number(v)||0));return o}
@@ -764,25 +795,25 @@ function isNight(i){
 function wxAt(i){
  const t=Number(data.temp_c[i]),w=Number(data.wind_ms[i])*3.6,r=Number(data.rain_mm[i]||0),c=Number(data.cloud_pct[i]||0),night=isNight(i);
  let icon,label;
- if(isSnowfall(t,r,i)){icon=night?'❄️🌙':'❄️';label='Χιόνι'}
+ if(isSnowfall(t,r,i)){icon='❄️';label=isWetSnowfall(t,r,i)?'Υγρό χιόνι':'Χιόνι'}
  else if(t<=2.2&&r>=0.1){icon='SLEET';label='Χιονόνερο'}
- else if(r>5.2){icon=night?'⛈️🌙':'⛈️';label='Καταιγίδα'}
- else if(r>=4.5){icon=night?'🌧️🌙':'🌧️';label='Έντονη βροχή'}
+ else if(r>5.2){icon='⛈️';label='Καταιγίδα'}
+ else if(r>=4.5){icon='🌧️';label='Έντονη βροχή'}
  else if(r>=0.2){
   if(r<=0.6){
-   icon=(c>=71)?'SHOWER_CLOUD_DROP':(night?'🌧️🌙':'SHOWER_SUN_DROP');
+   icon=(c>=71)?'SHOWER_CLOUD_DROP':(night?'SHOWER_CLOUD_DROP':'SHOWER_SUN_DROP');
    label='Πιθανοί όμβροι';
   }else{
-   icon=(night||c>=80)?(night?'🌧️🌙':'🌧️'):'🌦️';
+   icon=(c>=80)?'🌧️':(night?'SHOWER_CLOUD_DROP':'🌦️');
    label='Βροχή';
   }
  }
- else if(isFogCondition(i)){icon=night?'🌫️🌙':'🌫️';label='Ομίχλη'}
- else if(c>=85){icon=night?'☁️🌙':'☁️';label='Συννεφιά'}
- else if(c>=70){icon=night?'☁️🌙':'⛅';label=night?'Νεφώσεις':'Ήλιος με νεφώσεις'}
- else if(c>=35){icon=night?'☁️🌙':'🌤️';label=night?'Νεφώσεις':'Ήλιος με λίγα νέφη'}
- else if(c>=15){icon=night?'☁️🌙':'🌥️';label=night?'Λίγες νεφώσεις':'Λίγες νεφώσεις'}
- else {icon=night?'🌙':'☀️';label=night?'Αίθριος νύχτα':'Αίθριος'}
+ else if(isFogCondition(i)){icon='🌫️';label='Ομίχλη'}
+ else if(c>=85){icon='☁️';label='Συννεφιά'}
+ else if(c>=70){icon=night?'☁️':'⛅';label=night?'Αρκετές νεφώσεις':'Ήλιος με νεφώσεις'}
+ else if(c>=35){icon=night?'🌙':'🌤️';label=night?'Λίγα σύννεφα (ξαστεριά)':'Ήλιος με λίγα νέφη'}
+ else if(c>=15){icon=night?'🌙':'🌥️';label=night?'Αραιά νέφη (ξαστεριά)':'Λίγες νεφώσεις'}
+ else {icon=night?'🌙':'☀️';label=night?'Ξαστεριά':'Αίθριος'}
  return {icon,label,night,wind:w};
 }
 function beaufort(kmh){
@@ -982,7 +1013,7 @@ function renderSummary(){
   const h=dtObj.toLocaleTimeString('el-GR',{timeZone:ATHENS_TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const wx=wxAt(i),b=beaufort(wx.wind),r3=rains3h[k];
   const rainTxt=r3>=0.1?`💧 ${r3.toFixed(1)} mm`:'';
-  const prevIdx=k===0?i:sampled[k-1];
+  const prevIdx=k===0?i:sampled[k-1]+1;
   let snow3h=0;
   if(sp&&sp.active){
    for(let m=prevIdx;m<=i;m++)snow3h+=Math.max(0,Number(sp.freshSeries?.[m]||0));
