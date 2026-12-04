@@ -873,18 +873,47 @@ function getUpperDewpointAtGrid(levelHpa, wrfIndex, wrfTimes, point) {
   }
 }
 
+function getSurfaceDewpointAtGrid(D, index, point) {
+  if (!point) return null;
+
+  // WRF Q2: λόγος ανάμειξης υδρατμών (kg/kg), PSFC: επιφανειακή πίεση (Pa ή hPa).
+  const q2 = valueAtGrid(D?.Q2, index, point);
+  let psfc = valueAtGrid(D?.PSFC, index, point);
+
+  if (q2 !== null && psfc !== null && q2 > 0 && psfc > 0) {
+    if (psfc < 2000) psfc *= 100; // μετατροπή hPa σε Pa, εφόσον χρειάζεται
+    const vaporPressure = (q2 * psfc) / (0.622 + q2);
+
+    if (Number.isFinite(vaporPressure) && vaporPressure > 0) {
+      const lnRatio = Math.log(vaporPressure / 611.2);
+      const td = (243.5 * lnRatio) / (17.67 - lnRatio);
+      if (Number.isFinite(td)) return td;
+    }
+  }
+
+  // Εφεδρικός υπολογισμός όταν λείπουν Q2/PSFC αλλά υπάρχει RH2 και T2.
+  const temp = valueAtGrid(D?.T2, index, point);
+  let rh = valueAtGrid(D?.RH2 || D?.rh2 || D?.RH, index, point);
+  if (rh !== null && rh > 0 && temp !== null) {
+    if (rh <= 1.5) rh *= 100;
+    rh = Math.max(0.1, Math.min(100, rh));
+    const gamma = Math.log(rh / 100) + (17.67 * temp) / (243.5 + temp);
+    const td = (243.5 * gamma) / (17.67 - gamma);
+    return Number.isFinite(td) ? td : null;
+  }
+
+  return null;
+}
+
 function updateGridDewpoint(D, index) {
-  const levels = [925, 850, 700, 500];
-  const slider = $('upperLevelSlider');
-  const levelIndex = Math.max(0, Math.min(3, Number(slider?.value || 0)));
-  const level = levels[levelIndex];
   const td = activeGridPoint
-    ? getUpperDewpointAtGrid(level, index, D?.times, activeGridPoint)
+    ? getSurfaceDewpointAtGrid(D, index, activeGridPoint)
     : null;
+
   $('gpDewpoint').innerHTML = td === null
     ? '—'
     : `${formatValue(td, 1)}<span class="gp-unit"> °C</span>`;
-  $('gpDewpointSub').textContent = `Td · ${level} hPa`;
+  $('gpDewpointSub').textContent = 'Td · 2 m (επιφάνεια)';
 }
 
 function getSnowData() {
