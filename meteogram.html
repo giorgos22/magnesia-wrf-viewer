@@ -832,8 +832,29 @@ function dateBits(ts){
 function makeDayCard(start,end,dayNo){
  const inds=Array.from({length:end-start},(_,k)=>start+k);
  const temps=inds.map(i=>Number(data.temp_c[i])),winds=inds.map(i=>Number(data.wind_ms[i])*3.6),rains=inds.map(i=>Math.max(0,Number(data.rain_mm[i]||0)));
- const tmax=Math.max(...temps),tmin=Math.min(...temps),wmax=Math.max(...winds),rtotal=rains.reduce((a,b)=>a+b,0);
- const peak=inds[temps.indexOf(tmax)],bits=dateBits(data.times[start]),wx=wxAt(peak),bft=beaufort(wmax),dir=meanWindDirection(inds);
+
+ // Πρώτες πρωινές ώρες (ώρα Ελλάδας): 00:00 - 09:00
+ const morningInds=inds.filter(i=>{
+  const d=parseWRFTime(data.times[i]);
+  if(!d||!Number.isFinite(Number(data.temp_c[i])))return false;
+  const h=athensHour(d)+athensMinute(d)/60;
+  return h>=0 && h<=9;
+ });
+
+ let tmin;
+ if(morningInds.length){
+  const morningTemps=morningInds.map(i=>Number(data.temp_c[i]));
+  tmin=Math.min(...morningTemps);
+ }else{
+  const validTemps=temps.filter(Number.isFinite);
+  const fallbackSlice=validTemps.slice(0,Math.max(1,Math.ceil(validTemps.length/2)));
+  tmin=fallbackSlice.length?Math.min(...fallbackSlice):Math.min(...validTemps);
+ }
+
+ const tmax=Math.max(...temps);
+ const peak=inds[temps.indexOf(tmax)];
+ const wmax=Math.max(...winds),rtotal=rains.reduce((a,b)=>a+b,0);
+ const bits=dateBits(data.times[start]),wx=wxAt(peak),bft=beaufort(wmax),dir=meanWindDirection(inds);
  const strong=wmax>=45;
  const sp=data.snowPhysics;
  const daySnow=sp?.active?inds.reduce((acc,idx)=>acc+(Number(sp.freshSeries?.[idx]||0)),0):0;
