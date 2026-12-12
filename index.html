@@ -49,49 +49,6 @@ html, body, #map {
 }
 .scale-labels { display: flex; justify-content: space-between; color: #cbd5e1; font-size: 10px; }
 
-.drawer-toggle-btn {
-  position: absolute; z-index: 1003; right: 62px; top: 62px; transform: none;
-  width: 40px; height: 38px; padding: 0; color: #fff; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.55); backdrop-filter: blur(8px);
-  transition: right 0.28s ease, border-color 0.2s ease, background 0.2s ease;
-}
-.drawer-toggle-btn:hover { border-color: var(--cyan); background: #303438; }
-.drawer-toggle-btn.open { right: 62px; border-color: var(--cyan); }
-.drawer-toggle-btn {
-  background: linear-gradient(145deg, #292d31, #1d2023);
-  border: 1px solid #4a5056;
-  border-radius: 10px;
-}
-.drawer-toggle-btn svg {
-  width: 25px;
-  height: 25px;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2.15;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.drawer-toggle-btn:hover,
-.drawer-toggle-btn.open {
-  background: linear-gradient(145deg, #30363b, #202428);
-  border-color: var(--cyan);
-}
-@media(max-width:600px){
-  .drawer-toggle-btn{top:14px !important;right:auto !important;left:calc(182px - 3vw) !important;transform:none !important;}
-  .drawer-toggle-btn.open{left:calc(182px - 3vw) !important;right:auto !important;}
-}
-.drawer-toggle-btn svg { width: 23px; height: 23px; fill: #fff; }
-.drawer-toggle-btn span { display:none; }
-
-.params-drawer {
-  position: absolute; z-index: 1000; top: 58px; right: -310px; width: 290px;
-  max-height: calc(100vh - 180px); overflow-y: auto; background: var(--panel);
-  border: 1px solid var(--line); border-radius: 12px; padding: 16px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.8); backdrop-filter: blur(10px); transition: right 0.28s ease;
-}
-.params-drawer.open { right: 16px; }
 .drawer-header {
   display: flex; justify-content: space-between; align-items: center;
   border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 12px;
@@ -148,7 +105,6 @@ html, body, #map {
 .loading-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--muted); font-size: 11px; }
 .loading-meta strong { color: var(--yellow); font-size: 13px; font-variant-numeric: tabular-nums; }
 
-/* ΝΕΟ ΣΥΜΠΑΓΕΣ & ΗΜΙΔΙΑΦΑΝΟ SLIDER BAR */
 .bottom-time-bar {
   position: absolute; z-index: 1000; bottom: 14px; left: 50%; transform: translateX(-50%);
   width: min(820px, calc(100vw - 24px));
@@ -238,10 +194,123 @@ html, body, #map {
   font-variant-numeric: tabular-nums;
 }
 
-.bottom-time-bar input[type="range"] {
-  --range-progress: 50%;
+.timeline-track-wrap {
+  position: relative;
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 13px;
+}
+
+.now-marker-line {
+  position: absolute;
+  top: 1px;
+  bottom: 0;
+  width: 2px;
+  background: #00d5ff;
+  box-shadow: 0 0 6px rgba(0, 213, 255, 0.85);
+  pointer-events: none;
+  z-index: 4;
+  transform: translateX(-50%);
+  display: none;
+}
+
+.now-marker-badge {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(11, 20, 34, 0.96);
+  border: 1px solid #00d5ff;
+  color: #00d5ff;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  padding: 0 4px;
+  line-height: 1.25;
+  border-radius: 3px;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+.timeline-days-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.day-divider-line {
+  position: absolute;
+  top: 5px;
+  height: 10px;
+  width: 1px;
+  background: rgba(11, 20, 34, 0.45);
+}
+
+.day-segment-label {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.3px;
+  line-height: 1;
+  transition: color 0.15s ease;
+}
+
+.day-segment-label.active-day {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.past-progress-tint {
+  position: absolute;
+  left: 0;
+  top: 7px;
+  height: 6px;
+  border-radius: 99px 0 0 99px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.42), rgba(125, 211, 252, 0.28));
+  pointer-events: none;
+  z-index: 3;
+  display: none;
+}
+
+.past-hour-tick {
+  position: absolute;
+  top: -11px;
+  transform: translateX(-50%);
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.past-rel-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 5px;
+  padding: 0 5px;
+  line-height: 1.35;
+}
+
+.bottom-time-bar input[type="range"] {
+  --range-progress: 50%;
+  --now-pos: 50%;
+  position: relative;
+  z-index: 5;
+  width: 100%;
   appearance: none;
   -webkit-appearance: none;
   height: 20px;
@@ -258,7 +327,9 @@ html, body, #map {
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: linear-gradient(
     90deg,
-    #38bdf8 0%,
+    rgba(148, 163, 184, 0.48) 0%,
+    rgba(125, 211, 252, 0.34) var(--now-pos),
+    #38bdf8 var(--now-pos),
     #60a5fa var(--range-progress),
     rgba(255, 255, 255, 0.78) var(--range-progress),
     rgba(255, 255, 255, 0.78) 100%
@@ -307,7 +378,7 @@ html, body, #map {
 
 .time-update-row {
   text-align: center;
-  margin-top: 5px;
+  margin-top: 4px;
   font-size: 11px;
   color: #cbd5e1;
   letter-spacing: 0.15px;
@@ -392,7 +463,7 @@ body.grid-point-open #drawerToggle { display:none !important; }
   .gp-close { font-size:22px; }
 }
 
-.info-toggle-btn{position:absolute;z-index:1002;top:62px;right:16px;left:auto;padding:9px 13px;border:1px solid var(--line);border-radius:9px;color:#fff;background:var(--panel);font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.55);backdrop-filter:blur(8px)}
+.info-toggle-btn{position:absolute;z-index:1002;top:14px !important;left:calc(232px - 3vw) !important;right:auto !important;width:40px !important;min-width:40px !important;height:38px !important;padding:0 !important;border:1px solid var(--line);border-radius:9px;color:#fff;background:var(--panel);font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.55);backdrop-filter:blur(8px);display:flex !important;align-items:center !important;justify-content:center !important;}
 .info-toggle-btn:hover{border-color:var(--cyan);color:var(--cyan)}
 .info-modal{position:absolute;z-index:2000;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,8,18,.72);backdrop-filter:blur(5px)}
 .info-modal.open{display:flex}
@@ -407,49 +478,6 @@ body.grid-point-open #drawerToggle { display:none !important; }
 .info-body ul{margin:5px 0 12px;padding-left:20px}
 .info-warning{margin-top:14px;padding:11px 12px;border-left:3px solid var(--yellow);border-radius:5px;background:rgba(255,235,59,.07);color:#f8edb0}
 @media(max-width:600px){.top-brand{top:14px;right:12px;font-size:10px;padding:8px 9px;max-width:calc(100vw - 190px);white-space:nowrap}.info-body{padding:13px 15px 16px;font-size:12px}}
-
-@media (max-width:600px) {
-  .info-toggle-btn {
-    top:62px !important;
-    right:12px !important;
-    left:auto !important;
-    width:38px !important;
-    min-width:38px !important;
-    height:38px !important;
-    padding:0 !important;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:18px;
-    line-height:1;
-  }
-}
-
-.info-toggle-btn {
-  top: 14px !important;
-  left: 232px !important;
-  right: auto !important;
-  width: 40px !important;
-  min-width: 40px !important;
-  height: 38px !important;
-  padding: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-.drawer-toggle-btn {
-  top: 14px !important;
-  left: 182px !important;
-  right: auto !important;
-  width: 40px !important;
-  height: 38px !important;
-  transform: none !important;
-}
-.drawer-toggle-btn.open { left: 182px !important; right: auto !important; }
-
-.info-toggle-btn { left: calc(232px - 3vw) !important; }
-.drawer-toggle-btn { left: calc(182px - 3vw) !important; }
-.drawer-toggle-btn.open { left: calc(182px - 3vw) !important; }
 
 #status,
 .status-box {
@@ -469,46 +497,8 @@ body.grid-point-open #drawerToggle { display:none !important; }
 .meteogram-menu-icon{font-size:18px;color:#43dcff;line-height:1}
 .meteogram-menu-arrow{margin-left:auto;font-size:22px;color:#43dcff;line-height:1}
 
-.params-drawer {
-  z-index: 1400 !important;
-  max-height: calc(100dvh - 82px);
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-.params-drawer.open {
-  z-index: 1400 !important;
-  top: 58px;
-  right: 14px;
-  max-height: calc(100dvh - 82px);
-}
 body.drawer-menu-open .legend {
   display: none !important;
-}
-@media (max-width: 600px) {
-  .params-drawer {
-    position: fixed !important;
-    box-sizing: border-box;
-    width: min(340px, calc(100vw - 28px));
-    right: -380px !important;
-    left: auto !important;
-    top: 58px;
-    max-height: calc(100dvh - 76px);
-    padding: 14px;
-    transition: right 0.28s ease;
-  }
-  .params-drawer.open {
-    position: fixed !important;
-    right: 14px !important;
-    left: auto !important;
-    top: 58px;
-    max-height: calc(100dvh - 76px);
-  }
-}
-@media (max-height: 760px) {
-  .params-drawer,
-  .params-drawer.open {
-    max-height: calc(100dvh - 70px);
-  }
 }
 
 .special-maps-accordion{border:1px solid rgba(0,213,255,.32);border-radius:10px;overflow:hidden;background:linear-gradient(120deg,rgba(0,213,255,.08),rgba(16,35,54,.72))}
@@ -522,7 +512,7 @@ body.drawer-menu-open .legend {
 .special-map-action:hover,.special-map-action.active{border-color:var(--cyan);background:rgba(0,75,105,.35)}
 .special-map-action .special-map-arrow{margin-left:auto;color:var(--cyan);font-size:18px}
 
-.place-search-toggle{position:absolute;z-index:1300;top:14px;left:calc(132px - 3vw);right:auto;width:40px;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:#eaf7ff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px #0009;backdrop-filter:blur(8px)}
+.place-search-toggle{position:absolute;z-index:1300;top:14px !important;left:calc(132px - 3vw) !important;right:auto !important;width:40px;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:#eaf7ff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px #0009;backdrop-filter:blur(8px)}
 .place-search-toggle:hover,.place-search-toggle.active{border-color:var(--cyan);color:var(--cyan)}
 .place-search-toggle svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 .place-search-panel{position:absolute;z-index:1301;top:62px;left:calc(132px - 3vw);right:auto;width:min(340px,calc(100vw - 32px));display:none;padding:11px;background:rgba(11,20,34,.97);border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 26px #000b;backdrop-filter:blur(10px)}
@@ -534,31 +524,124 @@ body.drawer-menu-open .legend {
 .place-search-go:hover,.place-search-clear:hover{border-color:var(--cyan);color:var(--cyan)}
 .place-search-status{min-height:16px;margin:7px 2px 0;color:#9eb2c9;font-size:11px;line-height:1.4}
 .place-search-marker{filter:drop-shadow(0 1px 5px rgba(0,0,0,.85))}
-.place-search-toggle{top:14px !important;left:calc(132px - 3vw) !important;right:auto !important;width:40px;height:38px}
-.place-search-panel{top:62px;left:calc(132px - 3vw);right:auto}
-@media(max-width:600px){.place-search-toggle{top:14px !important;left:calc(132px - 3vw) !important;right:auto !important}.place-search-panel{top:62px;left:calc(132px - 3vw);right:auto;width:min(340px,calc(100vw - 32px))}}
 
+/* Pro side-drawer & subtle toggle button */
 .drawer-toggle-btn,
 .drawer-toggle-btn.open {
   position: fixed !important;
   top: 62px !important;
-  right: 16px !important;
+  right: 14px !important;
   left: auto !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  background: rgba(15, 23, 38, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
   transform: none !important;
   z-index: 1500 !important;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease !important;
+}
+.drawer-toggle-btn:hover,
+.drawer-toggle-btn.open {
+  background: rgba(22, 33, 52, 0.88) !important;
+  border-color: rgba(74, 207, 255, 0.55) !important;
+}
+.drawer-toggle-btn svg {
+  width: 19px !important;
+  height: 19px !important;
+  fill: none !important;
+  stroke: #e2e8f0 !important;
+  stroke-width: 2 !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.drawer-toggle-btn span { display: none !important; }
+body.drawer-menu-open .drawer-toggle-btn,
+body.drawer-menu-open .drawer-toggle-btn.open {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.params-drawer {
+  position: fixed !important;
+  z-index: 1450 !important;
+  top: 58px !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  left: auto !important;
+  width: 292px !important;
+  max-height: calc(100dvh - 70px) !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+  background: rgba(12, 19, 32, 0.88) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  border-radius: 14px !important;
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.52) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  transform: translateX(calc(100% + 28px)) !important;
+  transform-origin: right center !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease !important;
+}
+.params-drawer.open {
+  transform: translateX(0) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+.drawer-header {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+  padding-bottom: 10px !important;
+  margin-bottom: 12px !important;
+}
+.drawer-header h3 {
+  font-size: 12px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #7dd3fc !important;
+}
+.option-item {
+  border-radius: 8px !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+.option-item:hover {
+  background: rgba(125, 211, 252, 0.08) !important;
 }
 @media (max-width: 600px) {
   .drawer-toggle-btn,
   .drawer-toggle-btn.open {
-    top: 62px !important;
-    right: 16px !important;
+    top: 58px !important;
+    right: 12px !important;
     left: auto !important;
   }
-}
-.params-drawer,
-.params-drawer.open {
-  transform: scale(0.95);
-  transform-origin: top right;
+  .params-drawer,
+  .params-drawer.open {
+    top: 54px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    left: auto !important;
+    width: min(82vw, 290px) !important;
+    max-height: calc(100dvh - 62px) !important;
+    padding: 12px 14px 16px !important;
+    border-radius: 14px !important;
+  }
+  .params-drawer {
+    transform: translateX(calc(100% + 24px)) !important;
+  }
+  .params-drawer.open {
+    transform: translateX(0) !important;
+  }
 }
 </style>
 </head>
@@ -751,6 +834,7 @@ body.drawer-menu-open .legend {
   <div class="time-top-row">
     <span class="date-highlight" id="dateDisplay">Φόρτωση δεδομένων…</span>
     <div class="time-meta-right">
+      <span class="past-rel-badge" id="pastRelBadge" style="display:none"></span>
       <span class="step-badge" id="timeLabel">-- / --</span>
       <span class="meta-sep">|</span>
       <span class="cycle-badge" id="cycleLabel">Κύκλος --Z</span>
@@ -760,7 +844,13 @@ body.drawer-menu-open .legend {
   <div class="slider-row">
     <button id="prevTime" class="step-btn" type="button" disabled title="Προηγούμενη ώρα">◀</button>
     <span class="time-bound" id="startTimeLabel">--:--</span>
-    <input id="timeSlider" type="range" min="0" max="0" value="0" step="1" disabled>
+    <div class="timeline-track-wrap">
+      <input id="timeSlider" type="range" min="0" max="0" value="0" step="1" disabled>
+      <div class="now-marker-line" id="nowMarkerLine">
+        <span class="now-marker-badge">ΤΩΡΑ</span>
+      </div>
+      <div class="timeline-days-layer" id="timelineDaysLayer"></div>
+    </div>
     <span class="time-bound" id="endTimeLabel">--:--</span>
     <button id="nextTime" class="step-btn" type="button" disabled title="Επόμενη ώρα">▶</button>
   </div>
@@ -911,12 +1001,11 @@ function getUpperDewpointAtGrid(levelHpa, wrfIndex, wrfTimes, point) {
 function getSurfaceDewpointAtGrid(D, index, point) {
   if (!point) return null;
 
-  // WRF Q2: λόγος ανάμειξης υδρατμών (kg/kg), PSFC: επιφανειακή πίεση (Pa ή hPa).
   const q2 = valueAtGrid(D?.Q2, index, point);
   let psfc = valueAtGrid(D?.PSFC, index, point);
 
   if (q2 !== null && psfc !== null && q2 > 0 && psfc > 0) {
-    if (psfc < 2000) psfc *= 100; // μετατροπή hPa σε Pa, εφόσον χρειάζεται
+    if (psfc < 2000) psfc *= 100;
     const vaporPressure = (q2 * psfc) / (0.622 + q2);
 
     if (Number.isFinite(vaporPressure) && vaporPressure > 0) {
@@ -926,7 +1015,6 @@ function getSurfaceDewpointAtGrid(D, index, point) {
     }
   }
 
-  // Εφεδρικός υπολογισμός όταν λείπουν Q2/PSFC αλλά υπάρχει RH2 και T2.
   const temp = valueAtGrid(D?.T2, index, point);
   let rh = valueAtGrid(D?.RH2 || D?.rh2 || D?.RH, index, point);
   if (rh !== null && rh > 0 && temp !== null) {
@@ -972,16 +1060,6 @@ function getSnowRecordIndex(wrfIndex, wrfTimes) {
   return delta <= 30 * 60 * 1000 ? best : -1;
 }
 
-/*
- * Φυσική χιονόπτωσης WRF:
- * Συνδυάζει το μικροφυσικό πεδίο χιονιού (SNOW_FALL_HOURLY_CM / SNOW_HOURLY_MM)
- * με θερμοδυναμικό έλεγχο υψομέτρου & επιπέδου παγοποίησης (FREEZING_LEVEL_M / T2 / HGT):
- * - Όταν η θερμοκρασία επιφάνειας T2 > 2.5°C ΚΑΙ το υψόμετρο πλέγματος (HGT)
- *   βρίσκεται > 350 m κάτω από το επίπεδο παγοποίησης 0°C (FZL), η νιφάδα έχει λιώσει
- *   πλήρως σε βροχή και το πεδίο μηδενίζεται φυσικά.
- * - Στη ζώνη τήξης (0°C έως +2.2°C ή 0–350 m κάτω από το FZL) εφαρμόζεται ομαλή
- *   απόσβεση (melting layer attenuation) ανάλογη της λανθάνουσας θερμότητας τήξης.
- */
 function getPhysicsFilteredSnowFrame(S, D, snowIdx, wrfIdx, mode) {
   if (!S) return null;
   const rawField = mode === 'snow_total'
@@ -1011,25 +1089,22 @@ function getPhysicsFilteredSnowFrame(S, D, snowIdx, wrfIdx, mode) {
         const fzl = Number(fzlFrame?.[i]?.[j]);
         const hgt = Number(hgtGrid?.[i]?.[j]);
 
-        // 1. Έλεγχος ισόθερμης τήξης (Melting Layer: HGT vs Freezing Level 0°C)
         let altFactor = 1.0;
         if (Number.isFinite(fzl) && Number.isFinite(hgt)) {
-          const depthBelowZero = fzl - hgt; // θετικό = κάτω από το 0°C
+          const depthBelowZero = fzl - hgt;
           if (depthBelowZero > 400) {
-            altFactor = 0.0; // >400 m κάτω από τα 0°C -> πλήρης τήξη σε βροχή
+            altFactor = 0.0;
           } else if (depthBelowZero > 120) {
             altFactor = Math.max(0, 1 - (depthBelowZero - 120) / 280);
           }
         }
 
-        // 2. Έλεγχος επιφανειακής θερμοκρασίας T2 (Wet/Dry snow threshold)
         let tempFactor = 1.0;
         if (Number.isFinite(t2)) {
           if (t2 > 2.4) tempFactor = 0.0;
           else if (t2 > 0.2) tempFactor = Math.max(0, 1 - (t2 - 0.2) / 2.2);
         }
 
-        // Συνδυασμός μικροφυσικής & θερμοδυναμικής οριακού στρώματος
         const physWeight = (Number.isFinite(fzl) && Number.isFinite(hgt))
           ? Math.min(1.0, 0.35 * altFactor + 0.65 * tempFactor)
           : tempFactor;
@@ -1141,8 +1216,6 @@ class SmoothWRFOverlay {
         const wc = 1 - wa - wb;
         if (wa < -.002 || wb < -.002 || wc < -.002) continue;
         const val = wa * a.v + wb * b.v + wc * c.v;
-        // Οπτικό κατώφλι υετού: κάθε θετική τιμή διατηρείται ως σήμα,
-        // αλλά χρωματίζεται τουλάχιστον σαν 0.1 mm/h. Το πραγματικό 0 μένει διαφανές.
         if (!Number.isFinite(val) || (isRain && val <= 0) || (isSnow && val < 0.08) || (isCloud && val < 5)) continue;
         const displayVal = isRain ? Math.max(val, 0.1) : val;
         const col = this.colorFor(displayVal), p = (y * w + x) * 4;
@@ -1229,15 +1302,13 @@ class SmoothWRFOverlay {
       const isFzlField = this.type === 'freezing_level';
       const zoom = this.map.getZoom();
 
-      // Πολύ πιο πυκνό πλέγμα στον υετό / χιονόπτωση, προσαρμοσμένο στο zoom
       let step;
       if (isPrecipField) {
-        if (zoom >= 11) step = 1;       // Κάθε σημείο πλέγματος (3 km)
-        else if (zoom >= 10) step = 2;  // Ανά 2 σημεία
-        else if (zoom >= 9) step = 3;   // Ανά 3 σημεία
+        if (zoom >= 11) step = 1;
+        else if (zoom >= 10) step = 2;
+        else if (zoom >= 9) step = 3;
         else step = 4;
       } else {
-        // Θερμοκρασία & Επίπεδο παγοποίησης
         if (zoom >= 11) step = 3;
         else if (zoom >= 9.5) step = 5;
         else step = 7;
@@ -1250,7 +1321,6 @@ class SmoothWRFOverlay {
       this.ctx.textBaseline = 'middle';
       this.ctx.lineJoin = 'round';
 
-      // Λίστα για αποφυγή επικάλυψης αριθμών
       const placedBoxes = [];
       const minGapX = isPrecipField ? 26 : 38;
       const minGapY = isPrecipField ? 17 : 20;
@@ -1261,10 +1331,8 @@ class SmoothWRFOverlay {
           if (!g || g.x < 14 || g.y < 14 || g.x > w - 14 || g.y > h - 14) continue;
           const isRainLabel = this.type === 'rain' || this.type === 'rain_total';
           const isSnowLabel = this.type === 'snow' || this.type === 'snow_total';
-          // Εμφάνιση ετικέτας για κάθε θετικό σήμα υετού· το μηδέν παραμένει κενό.
           if ((isRainLabel && g.v <= 0) || (isSnowLabel && g.v < 0.1)) continue;
 
-          // Έλεγχος αν πέφτει πάνω σε ήδη σχεδιασμένο αριθμό
           let overlaps = false;
           for (let k = 0; k < placedBoxes.length; k++) {
             const b = placedBoxes[k];
@@ -1291,7 +1359,6 @@ class SmoothWRFOverlay {
           }
 
           if (isPrecipField) {
-            // Κομψή ημιδιαφανής σκούρα "κάψουλα" (pill) για άψογη ανάγνωση πάνω σε χρώματα & ανάγλυφο
             const tw = this.ctx.measureText(label).width;
             const pw = tw + 8;
             const ph = fontSize + 4;
@@ -1314,7 +1381,6 @@ class SmoothWRFOverlay {
             this.ctx.fillStyle = g.v >= 10 ? '#fde047' : '#ffffff';
             this.ctx.fillText(label, g.x, g.y + 0.5);
           } else {
-            // Καθαρό λευκό κείμενο με σκούρο περίγραμμα (halo) για τη θερμοκρασία
             this.ctx.lineWidth = 3.2;
             this.ctx.strokeStyle = 'rgba(10, 18, 30, 0.88)';
             this.ctx.strokeText(label, g.x, g.y);
@@ -1412,7 +1478,6 @@ class WindParticleLayer {
   clear(){if(this.ctx)this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);}
 }
 const windParticles=new WindParticleLayer(map);
-/* ===== END WIND PARTICLES ===== */
 
 wrfOverlay = new SmoothWRFOverlay(map);
 const upperTempOverlay = new SmoothWRFOverlay(map);
@@ -1538,13 +1603,135 @@ const athensDateTime = new Intl.DateTimeFormat('el-GR', {
 const athensTime = new Intl.DateTimeFormat('el-GR', {
   timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
 });
+const athensWeekdayShort = new Intl.DateTimeFormat('el-GR', {
+  timeZone: 'Europe/Athens', weekday: 'short'
+});
+const athensDateKey = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+
+function formatGreekDayShort(dateObj) {
+  return athensWeekdayShort.format(dateObj).replace('.', '').toUpperCase();
+}
+
+let cachedTimelineMeta = null;
+
+function buildTimelineMarkers(D) {
+  const layer = $('timelineDaysLayer');
+  const nowLine = $('nowMarkerLine');
+  const sliderEl = $('timeSlider');
+  if (!layer || !Array.isArray(D?.times) || D.times.length < 2) return;
+
+  const totalSteps = D.times.length - 1;
+  const parsedDates = D.times.map(parseWRFTime);
+  layer.innerHTML = '';
+
+  const nowMs = Date.now();
+  const firstMs = parsedDates[0]?.getTime();
+  const lastMs = parsedDates[totalSteps]?.getTime();
+  let nowPct = 0;
+
+  if (nowLine && Number.isFinite(firstMs) && Number.isFinite(lastMs) && nowMs >= firstMs - 1800000 && nowMs <= lastMs + 1800000) {
+    let exactIndex = 0;
+    if (nowMs <= firstMs) {
+      exactIndex = 0;
+    } else if (nowMs >= lastMs) {
+      exactIndex = totalSteps;
+    } else {
+      for (let i = 0; i < totalSteps; i++) {
+        const t0 = parsedDates[i]?.getTime();
+        const t1 = parsedDates[i + 1]?.getTime();
+        if (Number.isFinite(t0) && Number.isFinite(t1) && nowMs >= t0 && nowMs <= t1) {
+          exactIndex = i + (t1 > t0 ? (nowMs - t0) / (t1 - t0) : 0);
+          break;
+        }
+      }
+    }
+    nowPct = Math.max(0, Math.min(100, (exactIndex / totalSteps) * 100));
+    const displayPct = Math.max(1, Math.min(99, nowPct));
+    nowLine.style.left = `${displayPct}%`;
+    nowLine.style.display = 'block';
+    if (sliderEl) sliderEl.style.setProperty('--now-pos', `${nowPct}%`);
+
+    const pastIndices = [];
+    for (let i = 0; i < totalSteps; i++) {
+      const tMs = parsedDates[i]?.getTime();
+      if (!Number.isFinite(tMs) || tMs >= nowMs - 1800000) continue;
+      const diffHours = Math.round((tMs - nowMs) / 3600000);
+      if (diffHours <= -2) {
+        pastIndices.push({ idx: i, diffHours });
+      }
+    }
+    const stepStride = pastIndices.length > 8 ? Math.ceil(pastIndices.length / 5) : (pastIndices.length > 5 ? 2 : 1);
+    pastIndices.forEach((item, pos) => {
+      if (pos % stepStride !== 0 && pos !== pastIndices.length - 1) return;
+      const tickPct = (item.idx / totalSteps) * 100;
+      if (tickPct > nowPct - 4) return;
+      const tickEl = document.createElement('div');
+      tickEl.className = 'past-hour-tick';
+      tickEl.style.left = `${tickPct}%`;
+      tickEl.textContent = `${item.diffHours}ω`;
+      layer.appendChild(tickEl);
+    });
+  } else {
+    if (nowLine) nowLine.style.display = 'none';
+    if (sliderEl) sliderEl.style.setProperty('--now-pos', '0%');
+  }
+
+  const dayGroups = [];
+  parsedDates.forEach((d, idx) => {
+    if (!d) return;
+    const key = athensDateKey.format(d);
+    const label = formatGreekDayShort(d);
+    let grp = dayGroups[dayGroups.length - 1];
+    if (!grp || grp.key !== key) {
+      grp = { key, label, startIdx: idx, endIdx: idx };
+      dayGroups.push(grp);
+    } else {
+      grp.endIdx = idx;
+    }
+  });
+
+  dayGroups.forEach((grp, gIdx) => {
+    if (gIdx > 0) {
+      const divPct = (grp.startIdx / totalSteps) * 100;
+      const divider = document.createElement('div');
+      divider.className = 'day-divider-line';
+      divider.style.left = `${divPct}%`;
+      layer.appendChild(divider);
+    }
+
+    const midIdx = (grp.startIdx + grp.endIdx) / 2;
+    const midPct = Math.max(5, Math.min(95, (midIdx / totalSteps) * 100));
+    const lbl = document.createElement('div');
+    lbl.className = 'day-segment-label';
+    lbl.dataset.dayKey = grp.key;
+    lbl.style.left = `${midPct}%`;
+    lbl.textContent = grp.label;
+    layer.appendChild(lbl);
+  });
+
+  cachedTimelineMeta = { timesLen: D.times.length, firstStamp: D.times[0] };
+}
+
 function updateTimeDisplay(index, D) {
+  if (!cachedTimelineMeta || cachedTimelineMeta.timesLen !== D.times.length || cachedTimelineMeta.firstStamp !== D.times[0]) {
+    buildTimelineMarkers(D);
+  }
+
   const current = parseWRFTime(D.times[index]);
   const first = parseWRFTime(D.times[0]);
   const last = parseWRFTime(D.times[D.times.length - 1]);
-  $('dateDisplay').textContent = current
-    ? `${athensDateTime.format(current).replace(',', ' |')} (τοπική ώρα)`
-    : String(D.times[index] ?? '').replace('T', ' | ');
+  if (current) {
+    const dayShort = formatGreekDayShort(current);
+    $('dateDisplay').textContent = `${dayShort} · ${athensDateTime.format(current).replace(',', ' |')} (τοπική ώρα)`;
+    const activeKey = athensDateKey.format(current);
+    document.querySelectorAll('.day-segment-label').forEach(el => {
+      el.classList.toggle('active-day', el.dataset.dayKey === activeKey);
+    });
+  } else {
+    $('dateDisplay').textContent = String(D.times[index] ?? '').replace('T', ' | ');
+  }
   $('startTimeLabel').textContent = first ? athensTime.format(first) : '--:--';
   $('endTimeLabel').textContent = last ? athensTime.format(last) : '--:--';
   $('cycleLabel').textContent = first
@@ -1559,6 +1746,17 @@ function updateTimeDisplay(index, D) {
     $('updateDisplay').textContent = `Η ενημέρωση έγινε στις: ${rawUpdated}`;
   } else if (first) {
     $('updateDisplay').textContent = `Η ενημέρωση έγινε στις: ${athensDateTime.format(first).replace(',', ' •')}`;
+  }
+
+  const pastBadge = $('pastRelBadge');
+  if (pastBadge && current) {
+    const diffHours = Math.round((current.getTime() - Date.now()) / 3600000);
+    if (diffHours <= -1) {
+      pastBadge.textContent = `Παρελθόν (${diffHours}ω)`;
+      pastBadge.style.display = 'inline-block';
+    } else {
+      pastBadge.style.display = 'none';
+    }
   }
 }
 
@@ -1756,20 +1954,6 @@ async function loadData() {
         status('ΣΦΑΛΜΑ: Δεν βρέθηκαν χρόνοι στο WRF_DATA.');
         return;
       }
-      if (!window.WRF_VERTICAL_VELOCITY_700 || !Array.isArray(window.WRF_VERTICAL_VELOCITY_700.vertical_velocity_700)) {
-        console.warn('WRF_VERTICAL_VELOCITY_700 δεν φορτώθηκε. Έλεγξε το wrf_vertical_velocity_700.js.');
-      } else {
-        const verticalTimes = window.WRF_VERTICAL_VELOCITY_700.times || [];
-        const overlap = D.times.filter((stamp, i) => getVerticalVelocityRecordIndex(i, D.times) >= 0).length;
-        console.info(`WRF vertical velocity 700 hPa: ${overlap}/${D.times.length} χρονικά βήματα αντιστοιχούν (${verticalTimes.length} διαθέσιμα).`);
-      }
-      if (!window.WRF_UPPER_TEMP || !window.WRF_UPPER_TEMP.levels) {
-        console.warn('WRF_UPPER_TEMP δεν φορτώθηκε. Έλεγξε το wrf_upper_temp.js.');
-      } else {
-        const upperTimes = window.WRF_UPPER_TEMP.times || [];
-        const overlap = D.times.filter(stamp => getUpperRecordIndex(D.times.indexOf(stamp), D.times) >= 0).length;
-        console.info(`WRF upper-air: ${overlap}/${D.times.length} χρονικά βήματα αντιστοιχούν.`);
-      }
 
       $('timeSlider').max = D.times.length - 1;
       $('timeSlider').disabled = false;
@@ -1830,8 +2014,22 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') infoModal.cl
 
 $('drawerToggle').addEventListener('click', () => toggleDrawer());
 $('drawerClose').addEventListener('click', () => toggleDrawer(false));
+document.addEventListener('click', (e) => {
+  const drawer = $('paramsDrawer');
+  const btn = $('drawerToggle');
+  if (!drawer || !btn || !drawer.classList.contains('open')) return;
+  if (!drawer.contains(e.target) && !btn.contains(e.target)) {
+    toggleDrawer(false);
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') toggleDrawer(false);
+});
 toggleDrawer(false);
-$('magnesiaCompositeAction').addEventListener('click', () => setMagnesiaMode(!magnesiaModeActive));
+$('magnesiaCompositeAction').addEventListener('click', () => {
+  setMagnesiaMode(!magnesiaModeActive);
+  if (window.matchMedia('(max-width: 600px)').matches) toggleDrawer(false);
+});
 $('specialMapsToggle').addEventListener('click', () => {
   const accordion = $('specialMapsAccordion');
   const expanded = accordion.classList.toggle('open');
@@ -1844,59 +2042,113 @@ let placeSearchAbort = null;
 const placeSearchPanel = $('placeSearchPanel');
 const placeSearchInput = $('placeSearchInput');
 const placeSearchStatus = $('placeSearchStatus');
-function closePlaceSearch(){
+
+function clearPlaceSearchMarker() {
+  if (placeSearchMarker) {
+    placeSearchMarker.unbindTooltip();
+    map.removeLayer(placeSearchMarker);
+    placeSearchMarker = null;
+  }
+}
+
+function closePlaceSearch() {
   placeSearchPanel.classList.remove('open');
   $('placeSearchToggle').classList.remove('active');
-  $('placeSearchToggle').setAttribute('aria-expanded','false');
+  $('placeSearchToggle').setAttribute('aria-expanded', 'false');
 }
-$('placeSearchToggle').addEventListener('click',()=>{
+
+$('placeSearchToggle').addEventListener('click', () => {
   const open = !placeSearchPanel.classList.contains('open');
-  placeSearchPanel.classList.toggle('open',open);
-  $('placeSearchToggle').classList.toggle('active',open);
-  $('placeSearchToggle').setAttribute('aria-expanded',String(open));
-  if(open){ placeSearchInput.focus(); placeSearchInput.select(); }
+  placeSearchPanel.classList.toggle('open', open);
+  $('placeSearchToggle').classList.toggle('active', open);
+  $('placeSearchToggle').setAttribute('aria-expanded', String(open));
+  if (open) {
+    placeSearchInput.focus();
+    placeSearchInput.select();
+  }
 });
-async function searchPlace(){
+
+async function searchPlace() {
   const query = placeSearchInput.value.trim();
-  if(!query){ placeSearchStatus.textContent='Γράψε το όνομα μιας τοποθεσίας.'; return; }
-  if(placeSearchAbort) placeSearchAbort.abort();
+  if (!query) {
+    placeSearchStatus.textContent = 'Γράψε το όνομα μιας τοποθεσίας.';
+    return;
+  }
+  if (placeSearchAbort) placeSearchAbort.abort();
   placeSearchAbort = new AbortController();
-  placeSearchStatus.textContent='Αναζήτηση τοποθεσίας…';
+  placeSearchStatus.textContent = 'Αναζήτηση τοποθεσίας…';
   $('placeSearchGo').disabled = true;
-  try{
-    const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=gr&q='+encodeURIComponent(query);
-    const response = await fetch(url,{headers:{'Accept':'application/json'},signal:placeSearchAbort.signal});
-    if(!response.ok) throw new Error('Η υπηρεσία αναζήτησης δεν απάντησε.');
+  try {
+    const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=gr&q=' + encodeURIComponent(query);
+    const response = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: placeSearchAbort.signal });
+    if (!response.ok) throw new Error('Η υπηρεσία αναζήτησης δεν απάντησε.');
     const results = await response.json();
-    if(!results.length){ placeSearchStatus.textContent='Δεν βρέθηκε τοποθεσία στην Ελλάδα. Δοκίμασε διαφορετική γραφή.'; return; }
+    if (!results.length) {
+      placeSearchStatus.textContent = 'Δεν βρέθηκε τοποθεσία στην Ελλάδα. Δοκίμασε διαφορετική γραφή.';
+      return;
+    }
     const result = results[0];
     const lat = Number(result.lat), lon = Number(result.lon);
-    if(!Number.isFinite(lat)||!Number.isFinite(lon)) throw new Error('Μη έγκυρες συντεταγμένες.');
-    const label = (result.name || query) + (result.address?.county ? ', '+result.address.county : result.address?.state ? ', '+result.address.state : '');
-    if(placeSearchMarker) map.removeLayer(placeSearchMarker);
-    if(magnesiaModeActive && !MAGNESIA_BOUNDS.contains([lat,lon])){
-      map.setMaxBounds(null); map.options.maxBoundsViscosity=0; map.setMinZoom(0);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error('Μη έγκυρες συντεταγμένες.');
+    const label = (result.name || query) + (result.address?.county ? ', ' + result.address.county : result.address?.state ? ', ' + result.address.state : '');
+
+    clearPlaceSearchMarker();
+
+    if (magnesiaModeActive && !MAGNESIA_BOUNDS.contains([lat, lon])) {
+      map.setMaxBounds(null);
+      map.options.maxBoundsViscosity = 0;
+      map.setMinZoom(0);
     }
-    const targetZoom = Math.max(11,Math.min(13, map.getMaxZoom()));
-    map.flyTo([lat,lon],targetZoom,{duration:1.25});
-    placeSearchMarker = L.circleMarker([lat,lon],{
-      radius:8,color:'#ffffff',weight:2.5,fillColor:'#00d5ff',fillOpacity:1,className:'place-search-marker',interactive:true
+    const targetZoom = Math.max(11, Math.min(13, map.getMaxZoom()));
+    map.flyTo([lat, lon], targetZoom, { duration: 1.25 });
+
+    placeSearchMarker = L.circleMarker([lat, lon], {
+      radius: 8,
+      color: '#ffffff',
+      weight: 2.5,
+      fillColor: '#00d5ff',
+      fillOpacity: 1,
+      className: 'place-search-marker',
+      interactive: false
     }).addTo(map);
-    placeSearchMarker.bindTooltip(label,{permanent:true,direction:'top',offset:[0,-9],className:'station-label'}).openTooltip();
-    placeSearchStatus.textContent='Εστίαση: '+label+' · '+lat.toFixed(5)+', '+lon.toFixed(5);
+    placeSearchMarker.bindTooltip(label, { permanent: true, direction: 'top', offset: [0, -9], className: 'station-label' }).openTooltip();
+
+    placeSearchStatus.textContent = 'Εστίαση: ' + label + ' · ' + lat.toFixed(5) + ', ' + lon.toFixed(5);
     closePlaceSearch();
-  }catch(error){
-    if(error.name!=='AbortError') placeSearchStatus.textContent=error.message || 'Παρουσιάστηκε σφάλμα στην αναζήτηση.';
-  }finally{$('placeSearchGo').disabled=false;}
+  } catch (error) {
+    if (error.name !== 'AbortError') placeSearchStatus.textContent = error.message || 'Παρουσιάστηκε σφάλμα στην αναζήτηση.';
+  } finally {
+    $('placeSearchGo').disabled = false;
+  }
 }
-$('placeSearchGo').addEventListener('click',searchPlace);
-placeSearchInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchPlace();} if(e.key==='Escape')closePlaceSearch();});
-$('placeSearchClear').addEventListener('click',()=>{
-  placeSearchInput.value=''; placeSearchStatus.textContent='Πληκτρολόγησε π.χ. Βόλος, Αλμυρός ή Κωφοί.';
-  if(placeSearchMarker){map.removeLayer(placeSearchMarker);placeSearchMarker=null;}
+
+$('placeSearchGo').addEventListener('click', searchPlace);
+placeSearchInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    searchPlace();
+  }
+  if (e.key === 'Escape') closePlaceSearch();
+});
+$('placeSearchClear').addEventListener('click', () => {
+  placeSearchInput.value = '';
+  placeSearchStatus.textContent = 'Πληκτρολόγησε π.χ. Βόλος, Αλμυρός ή Κωφοί.';
+  clearPlaceSearchMarker();
   placeSearchInput.focus();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlaceSearch();});
+
+document.addEventListener('pointerdown', e => {
+  if (!placeSearchMarker) return;
+  if (placeSearchPanel.contains(e.target) || $('placeSearchToggle').contains(e.target)) return;
+  clearPlaceSearchMarker();
+}, true);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closePlaceSearch();
+    clearPlaceSearchMarker();
+  }
+});
 
 $('timeSlider').addEventListener('input', e => { gridHoverTip.style.display = 'none'; renderData(Number(e.target.value)); });
 function updateTimeSliderProgress() { const el = $('timeSlider'); const max = Number(el.max) || 0; const value = Number(el.value) || 0; el.style.setProperty('--range-progress', (max ? value / max * 100 : 0) + '%'); }
@@ -1909,6 +2161,7 @@ document.querySelectorAll('input[name="wrfField"]').forEach(radio => {
     if (magnesiaModeActive) setMagnesiaMode(false, false);
     $('rainPeriodWrap').style.display = getSelectedField() === 'rain_total' ? 'flex' : 'none';
     renderData(Number($('timeSlider').value));
+    if (window.matchMedia('(max-width: 600px)').matches) toggleDrawer(false);
   });
 });
 const upperLevelSlider = $('upperLevelSlider');
@@ -2284,6 +2537,7 @@ document.addEventListener('pointerdown', e => {
 }, true);
 
 map.on('click', e => {
+  clearPlaceSearchMarker();
   const point = nearestGridPoint(e.containerPoint);
   if (point) openGridPanel(point);
 });
@@ -2298,7 +2552,6 @@ map.on('mousemove', e => {
 });
 map.on('mouseout', () => { gridHoverTip.style.display = 'none'; });
 map.on('move zoom', () => { gridHoverTip.style.display = 'none'; });
-/* ===== END GRID POINT AUTO-HOVER PANEL ===== */
 
 terrainOverlay.on('error', () => status('Δεν βρέθηκε το MAGNESIA_TERRAIN_SHADED.png δίπλα στο HTML.'));
 loadData();
