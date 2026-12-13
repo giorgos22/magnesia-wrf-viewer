@@ -95,7 +95,19 @@ const REGIONS=[
  {name:'Αργαλαστή',lat:39.23215,lon:23.23611},
  {name:'Μηλίνα',lat:39.16919,lon:23.23575}
 ];
-let selectedRegion=REGIONS[0];
+const pageParams = new URLSearchParams(window.location.search);
+const rawRequestedLat = pageParams.get('lat');
+const rawRequestedLon = pageParams.get('lon');
+const requestedLat = rawRequestedLat !== null && rawRequestedLat.trim() !== '' ? Number(rawRequestedLat) : NaN;
+const requestedLon = rawRequestedLon !== null && rawRequestedLon.trim() !== '' ? Number(rawRequestedLon) : NaN;
+const requestedName = (pageParams.get('name') || '').trim();
+const requestedView = pageParams.get('view');
+const hasRequestedPoint = Number.isFinite(requestedLat) && Number.isFinite(requestedLon) &&
+ requestedLat >= -90 && requestedLat <= 90 && requestedLon >= -180 && requestedLon <= 180;
+let selectedRegion = hasRequestedPoint
+ ? {name: requestedName || 'Επιλεγμένο σημείο', lat: requestedLat, lon: requestedLon}
+ : REGIONS[0];
+const isExternalPoint = hasRequestedPoint;
 // Τα timestamps του WRF χωρίς ζώνη θεωρούνται UTC. Η παρουσία Z/offset διατηρείται.
 function parseWRFTime(value){const raw=String(value??'').trim();if(!raw)return null;const hasZone=/(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);const d=new Date(hasZone?raw:raw+'Z');return Number.isNaN(d.getTime())?null:d;}
 const ATHENS_TZ='Europe/Athens';
@@ -140,11 +152,12 @@ function loadEmbeddedWRF(){
   if(data.times.length<2) throw Error('Απαιτούνται τουλάχιστον 2 ωριαία WRF records, βρέθηκαν '+data.times.length);
   const arrays=['temp_c','wind_ms','wind_dir_deg','rain_mm','cloud_pct','psfc_hpa','rh_pct'];
   for(const k of arrays) if(data[k].length!==data.times.length || data[k].some(v=>!Number.isFinite(Number(v)))) throw Error('Μη έγκυρες τιμές στο πεδίο '+k);
-  $('timeRange').max=data.times.length-1;$('selectedPlaceLabel').innerHTML='<span class="place-caption">ΠΕΡΙΟΧΗ ΠΡΟΓΝΩΣΗΣ</span><strong>'+selectedRegion.name+'</strong>';
+  $('timeRange').max=data.times.length-1;$('selectedPlaceLabel').querySelector('strong').textContent=selectedRegion.name;
   $('mainRegionName').textContent=selectedRegion.name;
   $('summaryRegionName').textContent=selectedRegion.name;
-  $('statusText').innerHTML='<strong>Πραγματικά δεδομένα WRF</strong> · '+selectedRegion.name+' ('+selectedRegion.lat.toFixed(5)+'°N, '+selectedRegion.lon.toFixed(5)+'°E) · '+data.times.length+' χρονικά βήματα · πλησιέστερο κελί '+data.grid_j+','+data.grid_i+' ('+data.latitude.toFixed(4)+'°N, '+data.longitude.toFixed(4)+'°E)';
+  $('statusText').textContent='Πραγματικά δεδομένα WRF · '+selectedRegion.name+' ('+selectedRegion.lat.toFixed(5)+'°N, '+selectedRegion.lon.toFixed(5)+'°E) · '+data.times.length+' χρονικά βήματα · πλησιέστερο κελί '+data.grid_j+','+data.grid_i+' ('+data.latitude.toFixed(4)+'°N, '+data.longitude.toFixed(4)+'°E)';
   syncSliderToNow();
+  if (requestedView === 'summary') openSummary();
  }catch(e){$('statusText').innerHTML='<strong>Αδυναμία φόρτωσης WRF_DATA</strong> · '+e.message;}
 }const num=(v,n=1)=>Number(v).toFixed(n);
 function isFogCondition(i){
@@ -1062,7 +1075,7 @@ function selectRegion(index){
  renderRegionChoices();syncSliderToNow();
  if($('summaryBackdrop').classList.contains('open'))renderSummary();
 }
-function stepSummaryRegion(delta){const index=REGIONS.indexOf(selectedRegion);selectRegion(index+delta);}
+function stepSummaryRegion(delta){const index=REGIONS.indexOf(selectedRegion);if(index<0){selectRegion(delta<0?REGIONS.length-1:0);return;}selectRegion(index+delta);}
 $('summaryPrevRegion').addEventListener('click',()=>stepSummaryRegion(-1));
 $('summaryNextRegion').addEventListener('click',()=>stepSummaryRegion(1));
 

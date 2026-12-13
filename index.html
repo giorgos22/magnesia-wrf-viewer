@@ -184,6 +184,17 @@ html, body, #map {
   color: #fff;
 }
 .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.play-btn {
+  width:30px;height:30px;flex:0 0 30px;padding:0;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(56,189,248,.65);background:rgba(14,116,144,.28);
+  color:#7dd3fc;font-size:12px;cursor:pointer;transition:all .15s ease;
+}
+.play-btn:hover:not(:disabled),.play-btn.playing {
+  background:rgba(14,165,233,.34);border-color:#38bdf8;color:#fff;
+  box-shadow:0 0 10px rgba(56,189,248,.22);
+}
+.play-btn:disabled{opacity:.35;cursor:not-allowed}
 
 .time-bound {
   font-size: 10.5px;
@@ -409,58 +420,63 @@ html, body, #map {
 }
 .grid-hover-tip strong { color:#45d7ff; }
 .grid-point-panel {
-  position:absolute; z-index:1200; top:66px; right:16px;
-  width:min(370px, calc(100vw - 32px)); max-height:calc(100dvh - 210px);
-  overflow:auto; display:none; color:#e2e8f0;
-  background:rgba(13,22,39,.97); border:1px solid #30445f; border-radius:16px;
-  box-shadow:0 12px 38px #000b; backdrop-filter:blur(12px);
+  position:absolute; z-index:1200; top:64px; right:14px;
+  width:min(520px, calc(100vw - 28px)); max-height:calc(100dvh - 190px);
+  overflow:auto; display:none; color:#eaf2fc;
+  background:linear-gradient(155deg,rgba(8,24,43,.98),rgba(10,19,34,.97));
+  border:1px solid rgba(112,151,190,.48); border-radius:19px;
+  box-shadow:0 18px 48px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(16px); scrollbar-width:thin; scrollbar-color:#38516d transparent;
 }
 .grid-point-panel.open { display:block; }
 body.grid-point-open #drawerToggle { display:none !important; }
-.gp-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
-  padding:16px 17px 12px; border-bottom:1px solid #26364d; }
-.gp-kicker { color:#4acfff; font-size:11px; font-weight:bold; letter-spacing:.04em; }
-.gp-title { margin:5px 0 4px; color:#fff; font-size:19px; font-weight:bold; }
-.gp-coords { color:#8fa4bd; font-size:12px; }
-.gp-close { border:0; background:transparent; color:#9aabc0; font-size:24px; cursor:pointer; line-height:1; }
-.gp-close:hover { color:#fff; }
-.gp-body { padding:13px 16px 16px; }
-.gp-cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.gp-card { min-height:91px; padding:12px; border:1px solid #2b3b54; border-radius:13px; background:#1a263b; }
-.gp-label { color:#9eafc4; font-size:12px; margin-bottom:8px; }
-.gp-value { color:#fff; font-size:25px; font-weight:bold; line-height:1.1; }
-.gp-unit { color:#9eafc4; font-size:13px; font-weight:normal; }
-.gp-sub { color:#8fa1b8; font-size:11px; margin-top:7px; }
-.gp-chart-wrap { margin-top:13px; padding:12px; border:1px solid #2b3b54; border-radius:13px; background:#18243a; }
-.gp-chart-title { font-size:13px; font-weight:bold; color:#dbe7f5; margin-bottom:9px; }
-#gpChart { display:block; width:100%; height:150px; }
-.gp-chart-legend { display:flex; gap:16px; flex-wrap:wrap; color:#a9b8ca; font-size:11px; margin-top:5px; }
-.gp-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; background:#ff9848; }
-.gp-dot.rain { background:#48baff; }
-.gp-foot { margin-top:11px; color:#8296af; font-size:11px; line-height:1.45; }
+.gp-head { display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:13px 16px 11px; border-bottom:1px solid rgba(123,158,192,.2); }
+.gp-head-main { min-width:0; }
+.gp-kicker { color:#54d7ff; font-size:10px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+.gp-title { margin:3px 0 2px; color:#fff; font-size:16px; font-weight:750; }
+.gp-coords { color:#a9bdd2; font-size:11px; font-variant-numeric:tabular-nums; }
+.gp-model-credit { color:#6f8ba8; font-size:9px; margin-top:3px; letter-spacing:.05em; }
+.gp-close { flex:0 0 32px; width:32px; height:32px; border:1px solid rgba(148,173,199,.22); border-radius:10px; background:rgba(255,255,255,.045); color:#c7d7e8; font-size:21px; cursor:pointer; line-height:1; }
+.gp-close:hover { color:#fff; border-color:#56cfff; background:rgba(56,189,248,.12); }
+.gp-body { padding:12px 14px 13px; }
+.gp-hero { display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px; padding:13px 15px; border:1px solid rgba(105,157,205,.34); border-radius:15px; background:radial-gradient(circle at 85% 20%,rgba(27,106,164,.27),transparent 42%),linear-gradient(120deg,rgba(24,56,88,.92),rgba(19,38,62,.94)); }
+.gp-hero-temp { color:#fff; font-size:clamp(30px,5vw,39px); font-weight:800; line-height:1; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.gp-hero-temp .gp-unit { font-size:17px; }
+.gp-hero-caption { margin-top:6px; color:#9fc4df; font-size:11px; }
+.gp-hero-side { min-width:118px; padding-left:13px; border-left:1px solid rgba(177,208,235,.22); }
+.gp-hero-side .gp-label { margin-bottom:4px; }
+.gp-hero-side .gp-value { font-size:22px; }
+.gp-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:9px; }
+.gp-card { min-width:0; min-height:70px; padding:10px 10px 9px; border:1px solid rgba(103,132,165,.26); border-radius:12px; background:linear-gradient(145deg,rgba(29,48,72,.92),rgba(19,34,54,.96)); }
+.gp-label { color:#9eb4ca; font-size:10px; margin-bottom:6px; line-height:1.2; }
+.gp-value { color:#f5f9ff; font-size:19px; font-weight:750; line-height:1.12; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.gp-unit { color:#a9bfd4; font-size:11px; font-weight:500; }
+.gp-sub { color:#7892ad; font-size:9px; margin-top:5px; line-height:1.2; }
+.gp-foot { margin:9px 2px 0; color:#7890a9; font-size:9px; line-height:1.4; }
+.gp-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.gp-action-btn{min-width:0;padding:10px 6px;border:1px solid #287da4;border-radius:10px;background:linear-gradient(135deg,#16415e,#12314a);color:#eaf8ff;font-size:12px;font-weight:750;cursor:pointer;box-shadow:0 4px 12px #0003}
+.gp-action-btn:hover,.gp-action-btn:focus{border-color:#55dcff;background:linear-gradient(135deg,#185477,#16415e);outline:none}
+.gp-meteogram-btn{border-color:#46658a;background:linear-gradient(135deg,#263d5a,#182b43)}
+@media(max-width:600px){.gp-actions{gap:6px}.gp-action-btn{font-size:11px;padding:10px 4px}}
 
+@media (min-width:601px) {
+  .grid-point-panel { width:min(570px,calc(100vw - 32px)); }
+}
 @media (max-width:600px) {
-  .grid-point-panel {
-    top:58px; right:14px; left:auto;
-    width:calc((100vw - 28px) / 0.86);
-    max-height:calc((100dvh - 230px) / 0.86);
-    transform:scale(0.86);
-    transform-origin:top right;
-    border-radius:14px;
-  }
-  .gp-head { padding:11px 14px 9px; }
-  .gp-model-credit { font-size:9px; margin-top:5px; }
-  .gp-coords { font-size:11px; }
-  .gp-body { padding:10px 12px 12px; }
-  .gp-cards { gap:8px; }
-  .gp-card { min-height:78px; padding:10px; }
-  .gp-label { font-size:11px; margin-bottom:6px; }
-  .gp-value { font-size:21px; }
-  .gp-sub { font-size:10px; margin-top:5px; }
-  .gp-chart-wrap { margin-top:10px; padding:10px; }
-  #gpChart { height:125px; }
-  .gp-foot { font-size:10px; margin-top:8px; }
-  .gp-close { font-size:22px; }
+  .grid-point-panel { top:54px; right:8px; left:8px; width:auto; max-height:calc(100dvh - 178px); border-radius:16px; }
+  .gp-head { padding:10px 12px 9px; }
+  .gp-body { padding:9px 10px 10px; }
+  .gp-hero { padding:11px 12px; gap:8px; }
+  .gp-hero-temp { font-size:32px; }
+  .gp-hero-side { min-width:104px; padding-left:10px; }
+  .gp-hero-side .gp-value { font-size:19px; }
+  .gp-cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-top:7px; }
+  .gp-card { min-height:59px; padding:8px 9px 7px; }
+  .gp-label { font-size:10px; margin-bottom:4px; }
+  .gp-value { font-size:18px; }
+  .gp-sub { font-size:9px; margin-top:3px; }
+  .gp-foot { font-size:9px; margin-top:7px; }
 }
 
 .info-toggle-btn{position:absolute;z-index:1002;top:14px !important;left:calc(232px - 3vw) !important;right:auto !important;width:40px !important;min-width:40px !important;height:38px !important;padding:0 !important;border:1px solid var(--line);border-radius:9px;color:#fff;background:var(--panel);font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.55);backdrop-filter:blur(8px);display:flex !important;align-items:center !important;justify-content:center !important;}
@@ -520,8 +536,11 @@ body.drawer-menu-open .legend {
 .place-search-row{display:flex;gap:7px}
 .place-search-input{flex:1;min-width:0;padding:10px 11px;border:1px solid #3c5472;border-radius:7px;background:#101d30;color:#fff;font-size:14px;outline:none}
 .place-search-input:focus{border-color:var(--cyan)}
-.place-search-go,.place-search-clear{width:38px;flex:0 0 38px;border:1px solid #3c5472;border-radius:7px;background:#172940;color:#eaf7ff;font-size:17px;cursor:pointer}
-.place-search-go:hover,.place-search-clear:hover{border-color:var(--cyan);color:var(--cyan)}
+.place-search-go,.place-search-clear,.place-search-voice{width:38px;flex:0 0 38px;border:1px solid #3c5472;border-radius:7px;background:#172940;color:#eaf7ff;font-size:17px;cursor:pointer}
+.place-search-go:hover,.place-search-clear:hover,.place-search-voice:hover{border-color:var(--cyan);color:var(--cyan)}
+.place-search-voice.listening{border-color:#fb7185;background:rgba(190,24,93,.22);color:#fda4af;animation:voicePulse 1s infinite}
+.place-search-voice:disabled{opacity:.4;cursor:not-allowed}
+@keyframes voicePulse{50%{box-shadow:0 0 0 4px rgba(251,113,133,.15)}}
 .place-search-status{min-height:16px;margin:7px 2px 0;color:#9eb2c9;font-size:11px;line-height:1.4}
 .place-search-marker{filter:drop-shadow(0 1px 5px rgba(0,0,0,.85))}
 
@@ -691,26 +710,29 @@ body.drawer-menu-open .drawer-toggle-btn.open {
 <section id="gridPointPanel" class="grid-point-panel" aria-live="polite">
   <div class="gp-head">
     <div class="gp-head-main">
+      <div class="gp-kicker">WRF MAGNESIA · ΣΗΜΕΙΟ ΠΡΟΓΝΩΣΗΣ</div>
+      <div class="gp-title">Τοπική πρόγνωση</div>
       <div class="gp-coords" id="gpCoords">--</div>
-      <div class="gp-model-credit">WRF MAGNESIA 3 km · MODEL TSIANTOS</div>
+      <div class="gp-model-credit">MODEL TSIANTOS · GRID 3 km</div>
     </div>
     <button id="gpClose" class="gp-close" type="button" aria-label="Κλείσιμο">&times;</button>
   </div>
   <div class="gp-body">
+    <div class="gp-hero">
+      <div><div class="gp-hero-temp" id="gpTemp">--</div><div class="gp-hero-caption" id="gpTempSub">Θερμοκρασία 2 m</div></div>
+      <div class="gp-hero-side"><div class="gp-label" id="gpRainLabel">Υετός / ώρα</div><div class="gp-value" id="gpRain">--</div><div class="gp-sub" id="gpRainSub">mm/h</div></div>
+    </div>
     <div class="gp-cards">
-      <div class="gp-card"><div class="gp-label">Θερμοκρασία 2 m</div><div class="gp-value" id="gpTemp">--</div><div class="gp-sub" id="gpTempSub">T2</div></div>
-      <div class="gp-card"><div class="gp-label" id="gpRainLabel">Υετός</div><div class="gp-value" id="gpRain">--</div><div class="gp-sub" id="gpRainSub">RAIN</div></div>
       <div class="gp-card"><div class="gp-label">Άνεμος 10 m</div><div class="gp-value" id="gpWind">—</div><div class="gp-sub" id="gpWindDir">U10 / V10</div></div>
-      <div class="gp-card"><div class="gp-label">Υψόμετρο πλέγματος</div><div class="gp-value" id="gpHeight">--</div><div class="gp-sub">Μόνο εφόσον παρέχεται από τα δεδομένα</div></div>
       <div class="gp-card"><div class="gp-label">Σχετική υγρασία</div><div class="gp-value" id="gpHumidity">—</div><div class="gp-sub">RH · %</div></div>
-      <div class="gp-card gp-dewpoint-card"><div class="gp-label">Σημείο δρόσου</div><div class="gp-value" id="gpDewpoint">—</div><div class="gp-sub" id="gpDewpointSub">Td · °C</div></div>
+      <div class="gp-card gp-dewpoint-card"><div class="gp-label">Σημείο δρόσου</div><div class="gp-value" id="gpDewpoint">—</div><div class="gp-sub" id="gpDewpointSub">Td · 2 m</div></div>
+      <div class="gp-card"><div class="gp-label">Υψόμετρο πλέγματος</div><div class="gp-value" id="gpHeight">--</div><div class="gp-sub">m πάνω από τη θάλασσα</div></div>
     </div>
-    <div class="gp-chart-wrap">
-      <div class="gp-chart-title">Πρόγνωση σημείου – επόμενες 48 ώρες</div>
-      <canvas id="gpChart" height="150"></canvas>
-      <div class="gp-chart-legend"><span><i class="gp-dot"></i>Θερμοκρασία</span><span><i class="gp-dot rain"></i>Υετός</span></div>
+    <div class="gp-actions" aria-label="Περισσότερες πληροφορίες σημείου">
+      <button type="button" class="gp-action-btn gp-summary-btn" id="gpSummaryBtn">▦ Συνοπτική πρόγνωση</button>
+      <button type="button" class="gp-action-btn gp-meteogram-btn" id="gpMeteogramBtn">▥ Μετεόγραμμα</button>
     </div>
-    <div class="gp-foot" id="gpAvailability">Οι τιμές προέρχονται από το ενεργό χρονικό βήμα του WRF.</div>
+    <div class="gp-foot" id="gpAvailability">Οι τιμές προέρχονται από τα διαθέσιμα πεδία WRF.</div>
   </div>
 </section>
 
@@ -722,6 +744,7 @@ body.drawer-menu-open .drawer-toggle-btn.open {
 <div id="placeSearchPanel" class="place-search-panel" role="search">
  <div class="place-search-row">
   <input id="placeSearchInput" class="place-search-input" type="search" placeholder="Αναζήτηση πόλης ή χωριού…" autocomplete="off" aria-label="Όνομα τοποθεσίας">
+  <button id="placeSearchVoice" class="place-search-voice" type="button" aria-label="Φωνητική αναζήτηση" title="Πες το όνομα της περιοχής">🎙</button>
   <button id="placeSearchGo" class="place-search-go" type="button" aria-label="Αναζήτηση">⌕</button>
   <button id="placeSearchClear" class="place-search-clear" type="button" aria-label="Καθαρισμός">×</button>
  </div>
@@ -843,6 +866,7 @@ body.drawer-menu-open .drawer-toggle-btn.open {
 
   <div class="slider-row">
     <button id="prevTime" class="step-btn" type="button" disabled title="Προηγούμενη ώρα">◀</button>
+    <button id="playTime" class="play-btn" type="button" disabled title="Αναπαραγωγή χρονικής εξέλιξης" aria-label="Αναπαραγωγή">▶</button>
     <span class="time-bound" id="startTimeLabel">--:--</span>
     <div class="timeline-track-wrap">
       <input id="timeSlider" type="range" min="0" max="0" value="0" step="1" disabled>
@@ -2034,6 +2058,7 @@ async function loadData() {
       $('timeSlider').disabled = false;
       $('prevTime').disabled = false;
       $('nextTime').disabled = false;
+      $('playTime').disabled = false;
       const nowMs = Date.now();
       let initialIndex = 0, nearestDiff = Infinity;
       D.times.forEach((stamp, i) => {
@@ -2198,6 +2223,45 @@ async function searchPlace() {
 }
 
 $('placeSearchGo').addEventListener('click', searchPlace);
+const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+const placeSearchVoice = $('placeSearchVoice');
+if (!SpeechRecognitionAPI) {
+  placeSearchVoice.title = 'Η φωνητική αναγνώριση δεν υποστηρίζεται από αυτόν τον browser';
+  placeSearchVoice.disabled = true;
+  placeSearchVoice.style.opacity = '.45';
+} else {
+  const placeRecognition = new SpeechRecognitionAPI();
+  placeRecognition.lang = 'el-GR';
+  placeRecognition.continuous = false;
+  placeRecognition.interimResults = false;
+  placeRecognition.maxAlternatives = 1;
+  placeSearchVoice.addEventListener('click', () => {
+    try {
+      placeSearchStatus.textContent = 'Σε ακούω… πες το όνομα της πόλης ή του χωριού.';
+      placeSearchVoice.classList.add('listening');
+      placeSearchVoice.disabled = true;
+      placeRecognition.start();
+    } catch (error) {
+      placeSearchVoice.classList.remove('listening');
+      placeSearchVoice.disabled = false;
+      placeSearchStatus.textContent = 'Δεν ήταν δυνατή η έναρξη του μικροφώνου. Δοκίμασε ξανά.';
+    }
+  });
+  placeRecognition.addEventListener('result', event => {
+    const spoken = event.results?.[0]?.[0]?.transcript?.trim();
+    if (spoken) {
+      placeSearchInput.value = spoken;
+      placeSearchStatus.textContent = 'Αναγνωρίστηκε: «' + spoken + '». Πάτησε αναζήτηση για εστίαση στον χάρτη.';
+      placeSearchInput.focus();
+    }
+  });
+  placeRecognition.addEventListener('error', event => {
+    const messages = { 'not-allowed':'Δεν έχει δοθεί άδεια χρήσης μικροφώνου.', 'no-speech':'Δεν ανιχνεύθηκε ομιλία. Δοκίμασε ξανά.', 'audio-capture':'Δεν βρέθηκε διαθέσιμο μικρόφωνο.' };
+    placeSearchStatus.textContent = messages[event.error] || 'Παρουσιάστηκε πρόβλημα στη φωνητική αναγνώριση.';
+  });
+  const resetVoiceButton = () => { placeSearchVoice.classList.remove('listening'); placeSearchVoice.disabled = false; };
+  placeRecognition.addEventListener('end', resetVoiceButton);
+}
 placeSearchInput.addEventListener('keydown', e => {
   if (e.key === 'Enter') {
     e.preventDefault();
@@ -2225,7 +2289,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-$('timeSlider').addEventListener('input', e => { gridHoverTip.style.display = 'none'; renderData(Number(e.target.value)); });
+$('timeSlider').addEventListener('input', e => { stopTimePlayback(); gridHoverTip.style.display = 'none'; renderData(Number(e.target.value)); });
 function updateTimeSliderProgress() { const el = $('timeSlider'); const max = Number(el.max) || 0; const value = Number(el.value) || 0; el.style.setProperty('--range-progress', (max ? value / max * 100 : 0) + '%'); }
 $('timeSlider').addEventListener('input', updateTimeSliderProgress);
 updateTimeSliderProgress();
@@ -2283,11 +2347,47 @@ $('satelliteToggle').addEventListener('change', e => {
 $('geoReferenceToggle').addEventListener('change', e => e.target.checked ? geoReference.addTo(map) : map.removeLayer(geoReference));
 $('wrfToggle').addEventListener('change', e => { wrfOverlay.setVisible(e.target.checked); if (!e.target.checked) windParticles.setData(getWRFData(), Number($('timeSlider').value), false); else if (getSelectedField() === 'wind') windParticles.setData(getWRFData(), Number($('timeSlider').value), true); });
 
-function changeTime(delta) {
+let timePlaybackTimer = null;
+function updatePlayButton() {
+  const playing = timePlaybackTimer !== null;
+  $('playTime').textContent = playing ? 'Ⅱ' : '▶';
+  $('playTime').title = playing ? 'Παύση χρονικής εξέλιξης' : 'Αναπαραγωγή χρονικής εξέλιξης';
+  $('playTime').setAttribute('aria-label', playing ? 'Παύση' : 'Αναπαραγωγή');
+  $('playTime').classList.toggle('playing', playing);
+}
+function stopTimePlayback() {
+  if (timePlaybackTimer !== null) {
+    clearInterval(timePlaybackTimer);
+    timePlaybackTimer = null;
+  }
+  if ($('playTime')) updatePlayButton();
+}
+function changeTime(delta, fromPlayback = false) {
+  if (!fromPlayback) stopTimePlayback();
   const slider = $('timeSlider');
   const next = Math.max(0, Math.min(Number(slider.max), Number(slider.value) + delta));
   slider.value = next; updateTimeSliderProgress(); renderData(next);
 }
+function startTimePlayback() {
+  const slider = $('timeSlider');
+  if (!slider || slider.disabled || Number(slider.max) < 1) return;
+  if (Number(slider.value) >= Number(slider.max)) {
+    slider.value = 0;
+    updateTimeSliderProgress();
+    renderData(0);
+  }
+  timePlaybackTimer = window.setInterval(() => {
+    const current = Number(slider.value) || 0;
+    if (current >= Number(slider.max)) { stopTimePlayback(); return; }
+    changeTime(1, true);
+    if (Number(slider.value) >= Number(slider.max)) stopTimePlayback();
+  }, 1000);
+  updatePlayButton();
+}
+$('playTime').addEventListener('click', () => {
+  if (timePlaybackTimer !== null) stopTimePlayback();
+  else startTimePlayback();
+});
 $('prevTime').addEventListener('click', () => changeTime(-1));
 $('nextTime').addEventListener('click', () => changeTime(1));
 document.addEventListener('keydown', e => {
@@ -2434,67 +2534,6 @@ function getGridHeight(D, point) {
   }
   return null;
 }
-function drawGridChart(point) {
-  const canvas = $('gpChart'), ctx = canvas.getContext('2d');
-  const rect = canvas.getBoundingClientRect();
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = Math.max(1, Math.round(rect.width * ratio));
-  canvas.height = Math.max(1, Math.round(150 * ratio));
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  const w = rect.width, h = 150, pad = {l:30, r:8, t:8, b:23};
-  ctx.clearRect(0, 0, w, h);
-  const D = getWRFData(), start = Number($('timeSlider').value) || 0;
-  const times = D?.times || [];
-  const endTime = Date.parse(times[start]) + 48 * 3600000;
-  let indices = [];
-  for (let k = start; k < times.length; k++) {
-    const t = Date.parse(times[k]);
-    if (k === start || !Number.isFinite(endTime) || !Number.isFinite(t) || t <= endTime) indices.push(k);
-    else break;
-  }
-  if (indices.length > 49) indices = indices.slice(0, 49);
-  const temps = indices.map(k => valueAtGrid(D.T2, k, point));
-  const rains = indices.map(k => valueAtGrid(D.RAIN, k, point));
-  const validT = temps.filter(v => v !== null);
-  const validR = rains.filter(v => v !== null);
-  if (!indices.length || !validT.length) {
-    ctx.fillStyle = '#9aabc0'; ctx.font = '12px Arial';
-    ctx.fillText('Δεν υπάρχουν διαθέσιμα δεδομένα γραφήματος.', 8, 28);
-    return;
-  }
-  const minT = Math.floor(Math.min(...validT) - 2), maxT = Math.ceil(Math.max(...validT) + 2);
-  const maxR = Math.max(1, ...validR);
-  const x = n => pad.l + n * (w - pad.l - pad.r) / Math.max(1, indices.length - 1);
-  const yT = v => pad.t + (maxT - v) * (h - pad.t - pad.b) / Math.max(1, maxT - minT);
-  const yR = v => h - pad.b - (v / maxR) * (h - pad.t - pad.b) * .48;
-  ctx.strokeStyle = 'rgba(148,163,184,.18)'; ctx.lineWidth = 1;
-  for (let q = 0; q < 4; q++) {
-    const yy = pad.t + q * (h - pad.t - pad.b) / 3;
-    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w-pad.r, yy); ctx.stroke();
-  }
-  ctx.fillStyle = '#ffad72'; ctx.font = '10px Arial'; ctx.fillText(maxT + '°', 2, 12);
-  ctx.fillStyle = '#55bfff'; ctx.fillText('mm', 4, h - pad.b - 4);
-  const barW = Math.max(2, (w-pad.l-pad.r) / indices.length * .42);
-  rains.forEach((v, n) => {
-    if (v === null || v <= 0) return;
-    ctx.fillStyle = 'rgba(72,186,255,.7)';
-    const yy = yR(v); ctx.fillRect(x(n)-barW/2, yy, barW, h-pad.b-yy);
-  });
-  ctx.beginPath(); ctx.strokeStyle = '#ff9848'; ctx.lineWidth = 2.4;
-  let started = false;
-  temps.forEach((v, n) => {
-    if (v === null) { started = false; return; }
-    if (!started) { ctx.moveTo(x(n), yT(v)); started = true; }
-    else ctx.lineTo(x(n), yT(v));
-  });
-  ctx.stroke();
-  ctx.fillStyle = '#9aabc0'; ctx.font = '10px Arial';
-  const first = String(times[indices[0]] || '').replace('T',' ').slice(5,16);
-  const last = String(times[indices[indices.length-1]] || '').replace('T',' ').slice(5,16);
-  ctx.fillText(first, pad.l, h-5);
-  const tw = ctx.measureText(last).width; ctx.fillText(last, w-pad.r-tw, h-5);
-}
-
 function updateGridPanel() {
   if (!activeGridPoint) return;
   const D = getWRFData();
@@ -2548,15 +2587,15 @@ function updateGridPanel() {
     }
     $('gpCoords').textContent = `${activeGridPoint.lat.toFixed(5)}°N, ${activeGridPoint.lon.toFixed(5)}°E`;
     $('gpTemp').innerHTML = `${formatValue(temp)}<span class="gp-unit"> °C</span>`;
+    $('gpTempSub').textContent = 'Θερμοκρασία 2 m';
     $('gpWind').innerHTML = windSpeedKmh === null ? '—' : `${windSpeedKmh.toFixed(1)}<span class="gp-unit"> km/h</span>`;
     $('gpWindDir').textContent = windDirGreek === null ? 'Διεύθυνση —' : `Από ${windDirGreek}`;
     $('gpHeight').innerHTML = height === null ? '—' : `${formatValue(height, 0)}<span class="gp-unit"> m</span>`;
     $('gpHumidity').innerHTML = humidity === null ? '—' : `${formatValue(humidity, 0)}<span class="gp-unit"> %</span>`;
-    drawGridChart(activeGridPoint);
     return;
   } else {
     $('gpRainLabel').textContent = 'Υετός';
-    $('gpRainSub').textContent = 'RAIN · mm';
+    $('gpRainSub').textContent = 'Ανά ώρα · mm/h';
   }
   const u10 = valueAtGrid(D?.U10, index, activeGridPoint);
   const v10 = valueAtGrid(D?.V10, index, activeGridPoint);
@@ -2589,7 +2628,6 @@ function updateGridPanel() {
   $('gpAvailability').textContent = humidity === null
     ? 'Η υγρασία θα εμφανιστεί όταν υπάρχει RH2 ή τα πεδία Q2 και PSFC στα εξαγόμενα δεδομένα. Το σημείο δρόσου αντλείται από τα ισοβαρικά πεδία του wrf_upper_temp.js.'
     : 'Η σχετική υγρασία υπολογίζεται από τα διαθέσιμα πεδία WRF. Το σημείο δρόσου εμφανίζεται από το wrf_upper_temp.js στο επιλεγμένο ισοβαρικό επίπεδο.';
-  drawGridChart(activeGridPoint);
 }
 function openGridPanel(point) {
   if (!point) return;
@@ -2599,6 +2637,14 @@ function openGridPanel(point) {
   gridHoverTip.style.display = 'none';
   updateGridPanel();
 }
+function openSelectedPointPage(view) {
+  if (!activeGridPoint) return;
+  const params = new URLSearchParams({lat:String(activeGridPoint.lat),lon:String(activeGridPoint.lon),name:activeGridPoint.name || 'Επιλεγμένο σημείο',view});
+  window.open('./meteogram.html?' + params.toString(), '_blank', 'noopener');
+}
+$('gpSummaryBtn').addEventListener('click', () => openSelectedPointPage('summary'));
+$('gpMeteogramBtn').addEventListener('click', () => openSelectedPointPage('meteogram'));
+
 $('gpClose').addEventListener('click', () => {
   gridPointPanel.classList.remove('open');
   document.body.classList.remove('grid-point-open');
