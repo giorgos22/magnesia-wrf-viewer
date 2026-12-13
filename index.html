@@ -1071,17 +1071,92 @@ function getPhysicsFilteredSnowFrame(S, D, snowIdx, wrfIdx, mode) {
   const t2Frame = S.T2?.[snowIdx] || D?.T2?.[wrfIdx];
   const fzlFrame = S.FREEZING_LEVEL_M?.[snowIdx];
   const hgtGrid = S.HGT || D?.HGT;
+  const rainFrame = D?.RAIN_HOURLY?.[wrfIdx] || D?.RAIN?.[wrfIdx];
+  const q2Frame = D?.Q2?.[wrfIdx];
+  const psfcFrame = D?.PSFC?.[wrfIdx];
 
   const rows = frame.length;
   const cols = frame[0]?.length || 0;
   const out = Array.from({ length: rows }, () => new Array(cols).fill(0));
 
+  // Εκτίμηση σημείου δρόσου από τα επιφανειακά Q2 και PSFC του WRF.
+  const dewpointAt = (i, j, t2) => {
+    const q2 = Number(q2Frame?.[i]?.[j]);
+    let psfc = Number(psfcFrame?.[i]?.[j]);
+    if (!Number.isFinite(q2) || q2 <= 0 || !Number.isFinite(psfc) || psfc <= 0) return null;
+    if (psfc < 2000) psfc *= 100; // hPa -> Pa
+    const vaporPressure = (q2 * psfc) / (0.622 + q2);
+    if (!Number.isFinite(vaporPressure) || vaporPressure <= 0) return null;
+    const lnRatio = Math.log(vaporPressure / 611.2);
+    const td = (243.5 * lnRatio) / (17.67 - lnRatio);
+    return Number.isFinite(td) ? td : null;
+  };
+
+  // Προσεγγιστική θερμοκρασία υγρού θερμομέτρου (Stull), από T2 και Td.
+  const wetBulbAt = (t2, td) => {
+    const es = 6.112 * Math.exp((17.67 * t2) / (t2 + 243.5));
+    const e = 6.112 * Math.exp((17.67 * td) / (td + 243.5));
+    if (!Number.isFinite(es) || es <= 0 || !Number.isFinite(e) || e <= 0) return null;
+    const rh = Math.max(1, Math.min(99.9, 100 * e / es));
+    const tw = t2 * Math.atan(0.151977 * Math.sqrt(rh + 8.313659))
+      + Math.atan(t2 + rh) - Math.atan(rh - 1.676331)
+      + 0.00391838 * Math.pow(rh, 1.5) * Math.atan(0.023101 * rh)
+      - 4.686035;
+    return Number.isFinite(tw) ? tw : null;
+  };
+
   for (let i = 0; i < rows; i++) {
     for (let j = 0; j < cols; j++) {
       let val = Number(frame[i]?.[j]);
-      if (!Number.isFinite(val) || val <= 0) {
-        out[i][j] = 0;
-        continue;
+      const hasModelSnow = Number.isFinite(val) && val > 0;
+
+      // Αν το SNOWNC δεν έδωσε νέα χιονόπτωση, επιτρέπεται μόνο στο ωριαίο
+      // πεδίο ελεγχόμενη εκτίμηση από τον συνολικό υετό και τη θερμοδυναμική.
+      if (!hasModelSnow) {
+        if (mode !== 'snow') {
+          out[i][j] = 0;
+          continue;
+        }
+
+        const precipMm = Number(rainFrame?.[i]?.[j]);
+        const t2 = Number(t2Frame?.[i]?.[j]);
+        const hgt = Number(hgtGrid?.[i]?.[j]);
+        const fzl = Number(fzlFrame?.[i]?.[j]);
+        const td = dewpointAt(i, j, t2);
+
+        // Δεν δημιουργούμε χιόνι χωρίς μετρήσιμο υετό και διαθέσιμο Td.
+        if (!Number.isFinite(precipMm) || precipMm <= 0 ||
+            !Number.isFinite(t2) || !Number.isFinite(td) ||
+            t2 > 1.5 || td > 0.5) {
+          out[i][j] = 0;
+          continue;
+        }
+
+        const tw = wetBulbAt(t2, td);
+        // Η θετική T2 επιτρέπεται μόνο όταν το υγρό θερμόμετρο δείχνει
+        // συνθήκες παγοποίησης/χιόνερου. Δεν αρκεί απλώς να υπάρχει υετός.
+        if (!Number.isFinite(tw) || tw > 0.2) {
+          out[i][j] = 0;
+          continue;
+        }
+
+        if (Number.isFinite(fzl) && Number.isFinite(hgt)) {
+          const depthBelowZero = fzl - hgt;
+          if (depthBelowZero > 250) {
+            out[i][j] = 0;
+            continue;
+          }
+        } else {
+          // Χωρίς ισόθερμη 0°C απαιτούμε αυστηρότερα αρνητικό υγρό θερμόμετρο.
+          if (tw > -0.3) {
+            out[i][j] = 0;
+            continue;
+          }
+        }
+
+        // 10:1 αναλογία χιονιού/νερού: 1 mm SWE ≈ 1 cm φρέσκου χιονιού.
+        // Η εξασθένηση λόγω T2/FZL εφαρμόζεται παρακάτω μία μόνο φορά.
+        val = precipMm;
       }
 
       if (mode === 'snow') {
@@ -1110,7 +1185,7 @@ function getPhysicsFilteredSnowFrame(S, D, snowIdx, wrfIdx, mode) {
           : tempFactor;
         val = val * (physWeight < 0.08 ? 0 : physWeight);
       }
-      out[i][j] = val;
+      out[i][j] = Number.isFinite(val) && val > 0 ? val : 0;
     }
   }
   return out;
