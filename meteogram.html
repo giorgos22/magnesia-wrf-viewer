@@ -74,6 +74,7 @@
 <div class="grid"><section class="panel wide"><h2>Υετός & κατακόρυφη νέφωση</h2><p>Υετός (mm/h) · κατανομή νεφών καθ’ ύψος (km) · τύπος φαινομένων</p><canvas id="rainCloudChart" class="rain-cloud-chart"></canvas><div class="chart-legend"><span><i class="legend-rain"></i> Πιθανοί όμβροι (0.2 mm)</span><span><i class="legend-heavy-rain"></i> Έντονη βροχή (4.5 mm)</span><span><i class="legend-storm"></i> Καταιγίδα (&gt; 5.2 mm)</span><span><i class="legend-sleet"></i> Υγρό χιόνι / χιονόνερο</span><span><i class="legend-snow"></i> Χιόνι</span><span>🌫️ Ομίχλη</span><span><i class="legend-cloud"></i> Νέφη WRF (χαμηλά/μεσαία/υψηλά)</span><span class="cloud-source">Συνεχής απεικόνιση από τα 34 κατακόρυφα επίπεδα WRF · χρωματική αναγνώριση είδους υετού & ομίχλης</span></div></section><section class="panel wide"><h2>Θερμοκρασία & αίσθηση καιρού</h2><p>Θερμοκρασία 2 m (°C)</p><canvas id="tempChart"></canvas></section><section class="panel wide"><h2>Άνεμος στα 10 m</h2><p>Ταχύτητα (km/h) · κατεύθυνση ροής ανέμου με βελάκια (προς τα πού πνέει)</p><canvas id="windChart" style="height:230px"></canvas></section></div>
 <footer>MAGNESIA WRF · Πειραματική έκδοση · Οι διευθύνσεις ανέμου είναι μέση επικρατούσα διεύθυνση. Τα σύμβολα νύχτας αλλάζουν αυτόματα με την ώρα. Καταιγίδα και ομίχλη είναι εκτιμήσεις από τα πεδία WRF.</footer></div>
 <script>
+const T2_DISPLAY_CORRECTION_C = -0.9; // Ενιαία διόρθωση επιφανειακής T2 με το index.html
 const $=id=>document.getElementById(id);
 let data=null;
 const REGIONS=[
@@ -138,7 +139,7 @@ function fromWRF(w,target){
   if(d<best.d)best={d,j,i};
  }
  const pick=k=>w[k].map(frame=>Number(frame?.[best.j]?.[best.i]));
- const t=pick('T2'),u=pick('U10'),v=pick('V10'),ps=pick('PSFC'),rain=pick('RAIN_HOURLY'),cloud=pick('CLOUD'),q=pick('Q2');
+ const t=pick('T2').map(v=>Number.isFinite(v)?v+T2_DISPLAY_CORRECTION_C:v),u=pick('U10'),v=pick('V10'),ps=pick('PSFC'),rain=pick('RAIN_HOURLY'),cloud=pick('CLOUD'),q=pick('Q2');
  const cloudProfile=Array.isArray(w.CLOUD_PROFILE)?w.CLOUD_PROFILE:null;
  const rawProfiles=Array.isArray(w.PROFILE)?w.PROFILE:null;
  const cloudHeights=Array.isArray(rawProfiles?.[0]?.height_agl_m)?rawProfiles[0].height_agl_m.map(x=>Number(x)/1000):null;

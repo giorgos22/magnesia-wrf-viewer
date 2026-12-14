@@ -1143,7 +1143,8 @@ function getPhysicsFilteredSnowFrame(S, D, snowIdx, wrfIdx, mode) {
         }
 
         const precipMm = Number(rainFrame?.[i]?.[j]);
-        const t2 = Number(t2Frame?.[i]?.[j]);
+        const t2Raw = Number(t2Frame?.[i]?.[j]);
+        const t2 = Number.isFinite(t2Raw) ? t2Raw + T2_DISPLAY_CORRECTION_C : t2Raw;
         const hgt = Number(hgtGrid?.[i]?.[j]);
         const fzl = Number(fzlFrame?.[i]?.[j]);
         const td = dewpointAt(i, j, t2);
@@ -1184,7 +1185,8 @@ function getPhysicsFilteredSnowFrame(S, D, snowIdx, wrfIdx, mode) {
       }
 
       if (mode === 'snow') {
-        const t2 = Number(t2Frame?.[i]?.[j]);
+        const t2Raw = Number(t2Frame?.[i]?.[j]);
+        const t2 = Number.isFinite(t2Raw) ? t2Raw + T2_DISPLAY_CORRECTION_C : t2Raw;
         const fzl = Number(fzlFrame?.[i]?.[j]);
         const hgt = Number(hgtGrid?.[i]?.[j]);
 
