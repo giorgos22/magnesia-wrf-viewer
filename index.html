@@ -1333,9 +1333,16 @@ class SmoothWRFOverlay {
       : this.type === 'cloud' ? this.data.CLOUD
       : (this.type === 'snow' || this.type === 'snow_total' || this.type === 'freezing_level' || this.type === 'vertical_velocity_700') ? this.data.CUSTOM_FIELD
       : null;
-    const vals = this.type === 'wind'
+    let vals = this.type === 'wind'
       ? (this.data.U10?.[this.index] || []).map((row, i) => row.map((u, j) => Math.hypot(Number(u), Number(this.data.V10?.[this.index]?.[i]?.[j])) * 3.6))
       : this.type === 'rain_total' ? getAccumulatedRain(this.data, this.index, rainHours) : field?.[this.index];
+    // Δεν αγγίζουμε ισοβαρικές θερμοκρασίες ή άλλα πεδία/υπολογισμούς.
+    if (this.type === 'temp' && this.data === getWRFData() && Array.isArray(vals)) {
+      vals = vals.map(row => row.map(value => {
+        const n = Number(value);
+        return Number.isFinite(n) ? n + T2_DISPLAY_CORRECTION_C : value;
+      }));
+    }
     if (this.type === 'wind') this.opacity = 0.44;
     else if (this.type === 'cloud') this.opacity = 0.72;
     else if (this.type === 'temp' || this.type === 'freezing_level') this.opacity = 0.55 * temperatureOverlayOpacity;
@@ -2434,6 +2441,12 @@ function valueAtGrid(field, timeIndex, point) {
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 }
+// Σταθερή διόρθωση απεικόνισης T2: -0,9 °C. Τα αρχικά WRF δεδομένα μένουν ανέπαφα.
+const T2_DISPLAY_CORRECTION_C = -0.9;
+function displayedT2AtGrid(field, timeIndex, point) {
+  const raw = valueAtGrid(field, timeIndex, point);
+  return raw === null ? null : raw + T2_DISPLAY_CORRECTION_C;
+}
 function formatValue(value, digits = 1) {
   return value === null || value === undefined ? '—' : value.toFixed(digits);
 }
@@ -2453,7 +2466,7 @@ function getHoverReadout(point) {
     ] };
   }
   if (field === 'temp') {
-    label = 'Θερμοκρασία 2 m'; value = valueAtGrid(D.T2, index, point); unit = '°C';
+    label = 'Θερμοκρασία 2 m'; value = displayedT2AtGrid(D.T2, index, point); unit = '°C';
   } else if (field === 'rain') {
     label = 'Υετός ανά ώρα'; value = valueAtGrid(D.RAIN_HOURLY || D.RAIN, index, point); unit = 'mm/h'; digits = 2;
   } else if (field === 'rain_total') {
@@ -2538,7 +2551,8 @@ function updateGridPanel() {
   if (!activeGridPoint) return;
   const D = getWRFData();
   const index = Number($('timeSlider').value) || 0;
-  const temp = valueAtGrid(D?.T2, index, activeGridPoint);
+  const rawTemp = valueAtGrid(D?.T2, index, activeGridPoint);
+  const temp = rawTemp === null ? null : rawTemp + T2_DISPLAY_CORRECTION_C;
   updateGridDewpoint(D || {}, index);
   const selectedField = getSelectedField();
   const rainHours = Number($('rainPeriod')?.value || 24);
@@ -2579,9 +2593,9 @@ function updateGridPanel() {
       const q2 = valueAtGrid(D?.Q2, index, activeGridPoint);
       let psfc = valueAtGrid(D?.PSFC, index, activeGridPoint);
       if (psfc !== null && psfc < 2000) psfc *= 100;
-      if (q2 !== null && psfc !== null && temp !== null && q2 > 0 && psfc > 0) {
+      if (q2 !== null && psfc !== null && rawTemp !== null && q2 > 0 && psfc > 0) {
         const e = (q2 * psfc) / (0.622 + 0.378 * q2);
-        const es = 611.2 * Math.exp((17.67 * temp) / (temp + 243.5));
+        const es = 611.2 * Math.exp((17.67 * rawTemp) / (rawTemp + 243.5));
         humidity = Math.max(0, Math.min(100, 100 * e / es));
       }
     }
@@ -2611,9 +2625,9 @@ function updateGridPanel() {
     const q2 = valueAtGrid(D?.Q2, index, activeGridPoint);
     let psfc = valueAtGrid(D?.PSFC, index, activeGridPoint);
     if (psfc !== null && psfc < 2000) psfc *= 100;
-    if (q2 !== null && psfc !== null && temp !== null && q2 > 0 && psfc > 0) {
+    if (q2 !== null && psfc !== null && rawTemp !== null && q2 > 0 && psfc > 0) {
       const e = (q2 * psfc) / (0.622 + 0.378 * q2);
-      const tc = temp;
+      const tc = rawTemp;
       const es = 611.2 * Math.exp((17.67 * tc) / (tc + 243.5));
       humidity = Math.max(0, Math.min(100, 100 * e / es));
     }
