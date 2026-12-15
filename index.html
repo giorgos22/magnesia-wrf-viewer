@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WRF MAGNESIA 3 km | Viewer v41 Top Controls</title>
+<title>WRF MAGNESIA 3 km | Viewer v11 Inversion Map</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root {
@@ -662,6 +662,40 @@ body.drawer-menu-open .drawer-toggle-btn.open {
     transform: translateX(0) !important;
   }
 }
+
+/* ===== v5 menu: quick actions + grouped parameters ===== */
+.menu-hero{width:100%;display:flex;align-items:center;gap:12px;padding:15px 14px;margin:0 0 10px;border:1px solid rgba(80,210,255,.75);border-radius:16px;background:linear-gradient(135deg,rgba(18,92,145,.96),rgba(13,55,92,.96));color:#fff;text-align:left;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.menu-hero:hover,.menu-hero.active{border-color:#7ee7ff;background:linear-gradient(135deg,rgba(24,116,180,.98),rgba(15,68,112,.98))}
+.menu-hero-icon{font-size:30px;line-height:1}
+.menu-hero-title{display:block;font-size:16px;font-weight:850;line-height:1.15}
+.menu-hero-sub{display:block;margin-top:3px;font-size:11.5px;color:#bfe9ff}
+.menu-hero-arrow{margin-left:auto;font-size:26px;color:#a5ecff}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.quick-btn{padding:11px 6px;border:1px solid rgba(70,150,205,.45);border-radius:13px;background:rgba(16,48,78,.88);color:#eaf8ff;cursor:pointer;text-align:center}
+.quick-btn:hover,.quick-btn.active{border-color:#55dcff;background:rgba(18,92,145,.92)}
+.quick-btn strong{display:block;font-size:12px;line-height:1.15}
+.quick-btn span{display:block;margin-top:3px;font-size:10.5px;color:#a9d8f5}
+.menu-group-title{margin:15px 0 7px;color:#7dd3fc;font-size:11px;font-weight:850;letter-spacing:.09em;text-transform:uppercase}
+.params-drawer .option-item{display:flex;align-items:center;gap:9px;padding:10px 11px;margin:0 0 7px;border:1px solid rgba(70,120,165,.28);background:rgba(13,38,64,.72)}
+.params-drawer .option-item:has(input:checked){border-color:rgba(80,210,255,.85);background:rgba(18,92,145,.72);color:#fff}
+.menu-icon{width:22px;text-align:center;color:#8fe3ff;font-weight:800}
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tools-grid .option-item,.tools-grid .stations-network-link{justify-content:center;text-align:center}
+
+/* ===== v7 menu style A: dark professional blue/cyan ===== */
+.params-drawer{background:linear-gradient(180deg,rgba(3,31,64,.98),rgba(2,20,45,.98))!important;border-left:1px solid rgba(56,189,248,.45)!important;box-shadow:-18px 0 42px rgba(0,0,0,.55)!important}
+.drawer-header h3{color:#38e1ff!important;letter-spacing:.04em}
+.menu-hero{border-radius:20px!important;background:linear-gradient(145deg,#075985,#0369a1 55%,#0c4a6e)!important;border-color:rgba(103,232,249,.8)!important;box-shadow:0 14px 30px rgba(2,132,199,.28),inset 0 1px 0 rgba(255,255,255,.14)!important;padding:18px 15px!important}
+.menu-hero:hover,.menu-hero.active{background:linear-gradient(145deg,#0369a1,#0284c7 55%,#075985)!important;border-color:#67e8f9!important}
+.menu-hero-title{font-size:18px!important;color:#ecfeff!important}
+.menu-hero-sub{color:#bae6fd!important}
+.quick-btn{border-radius:14px!important;background:rgba(8,47,73,.92)!important;border-color:rgba(56,189,248,.5)!important;color:#e0f2fe!important}
+.quick-btn:hover,.quick-btn.active{background:rgba(3,105,161,.95)!important;border-color:#22d3ee!important;box-shadow:0 0 0 1px rgba(34,211,238,.25),0 8px 18px rgba(2,132,199,.22)!important}
+.menu-group-title{color:#67e8f9!important}
+.params-drawer .option-item{border-radius:13px!important;background:rgba(8,47,73,.78)!important;border-color:rgba(56,189,248,.28)!important;color:#e0f2fe!important}
+.params-drawer .option-item:hover{background:rgba(12,74,110,.9)!important}
+.params-drawer .option-item:has(input:checked){background:rgba(3,105,161,.88)!important;border-color:#22d3ee!important}
+.menu-icon{color:#67e8f9!important}
 </style>
 </head>
 <body>
@@ -767,81 +801,58 @@ body.drawer-menu-open .drawer-toggle-btn.open {
     <h3>ΕΠΙΛΟΓΗ ΠΑΡΑΜΕΤΡΩΝ</h3>
     <button id="drawerClose" class="drawer-close" type="button">&times;</button>
   </div>
-  <div class="param-section">
-    <div class="section-title">Μεταβλητές</div>
-    <label class="option-item"><input type="radio" name="wrfField" value="temp"><span>Θερμοκρασία 2m (°C)</span></label>
-    <div class="upper-level-control" id="upperLevelControl">
-      <div class="upper-level-head"><span>Θερμοκρασία καθ’ ύψος</span><strong id="upperLevelValue">925 hPa</strong></div>
-      <input class="upper-level-range" id="upperLevelSlider" type="range" min="0" max="3" value="0" step="1" aria-label="Επιλογή ισοβαρικού επιπέδου θερμοκρασίας">
-      <div class="upper-level-ticks"><span>925</span><span>850</span><span>700</span><span>500 hPa</span></div>
-    </div>
-    <div id="upperLevelRadios" style="display:none" aria-hidden="true">
-      <input type="radio" name="wrfField" value="upper_925">
-      <input type="radio" name="wrfField" value="upper_850">
-      <input type="radio" name="wrfField" value="upper_700">
-      <input type="radio" name="wrfField" value="upper_500">
-    </div>
-    <label class="option-item"><input type="radio" name="wrfField" value="rain"><span>Υετός ανά ώρα (mm)</span></label>
-    <label class="option-item"><input type="radio" name="wrfField" value="rain_total"><span>ΣΥΝΟΛΙΚΟΣ ΥΕΤΟΣ (mm)</span></label>
-    <div id="rainPeriodWrap" class="option-item" style="display:none;cursor:default;align-items:center;flex-wrap:wrap">
-      <span style="min-width:100%">Χρονικό διάστημα συσσώρευσης</span>
-      <select id="rainPeriod" style="width:100%;margin-top:5px;padding:8px;background:#18273a;color:#fff;border:1px solid #3c5472;border-radius:6px">
-        <option value="6">Τελευταίες 6 ώρες</option><option value="12">Τελευταίες 12 ώρες</option>
-        <option value="24" selected>Τελευταίες 24 ώρες</option><option value="48">Τελευταίες 48 ώρες</option>
-      </select>
-    </div>
-    <label class="option-item"><input type="radio" name="wrfField" value="wind"><span>Άνεμος 10 m (ένταση + σωματίδια)</span></label>
-    <label class="option-item"><input type="radio" name="wrfField" value="snow"><span>Χιονόπτωση ανά ώρα (cm/h)</span></label>
-    <label class="option-item"><input type="radio" name="wrfField" value="snow_total"><span>Συνολική χιονόπτωση (cm)</span></label>
-    <label class="option-item"><input type="radio" name="wrfField" value="freezing_level"><span>Επίπεδο παγοποίησης 0°C (m)</span></label>
-    <div class="section-title" style="margin:12px 0 6px">Vertical Velocity · Κατακόρυφη κίνηση</div>
-    <label class="option-item"><input type="radio" name="wrfField" value="vertical_velocity_700"><span>Χάρτης κατακόρυφης ταχύτητας 700 hPa (m/s)</span></label>
 
+  <button class="menu-hero active" id="magnesiaCompositeAction" type="button" aria-pressed="true">
+    <span class="menu-hero-icon" aria-hidden="true">☁</span>
+    <span><span class="menu-hero-title">Νεφοκάλυψη + Υετός</span><span class="menu-hero-sub">Ο κύριος χάρτης Μαγνησίας</span></span>
+    <span class="menu-hero-arrow" aria-hidden="true">›</span>
+  </button>
+
+
+  <div class="menu-group-title">Επιφάνεια</div>
+  <label class="option-item"><input type="radio" name="wrfField" value="temp"><span class="menu-icon">°C</span><span>Θερμοκρασία 2m (°C)</span></label>
+  <label class="option-item"><input type="radio" name="wrfField" value="wind"><span class="menu-icon">≋</span><span>Άνεμος 10m + σωματίδια</span></label>
+  <label class="option-item"><input type="radio" name="wrfField" value="inversion_925"><span class="menu-icon">⇅</span><span>Αναστροφή θερμοκρασίας (925 hPa − 2m)</span></label>
+
+  <div class="menu-group-title">Υετός / Χιόνι</div>
+  <label class="option-item"><input type="radio" name="wrfField" value="rain"><span class="menu-icon">☂</span><span>Υετός ανά ώρα (mm)</span></label>
+  <label class="option-item"><input type="radio" name="wrfField" value="rain_total"><span class="menu-icon">Σ</span><span>Συνολικός υετός (mm)</span></label>
+  <div id="rainPeriodWrap" class="option-item" style="display:none;cursor:default;align-items:center;flex-wrap:wrap">
+    <span style="min-width:100%">Χρονικό διάστημα συσσώρευσης</span>
+    <select id="rainPeriod" style="width:100%;margin-top:5px;padding:8px;background:#18273a;color:#fff;border:1px solid #3c5472;border-radius:6px">
+      <option value="6">Τελευταίες 6 ώρες</option><option value="12">Τελευταίες 12 ώρες</option>
+      <option value="24" selected>Τελευταίες 24 ώρες</option><option value="48">Τελευταίες 48 ώρες</option>
+    </select>
+  </div>
+  <label class="option-item"><input type="radio" name="wrfField" value="snow"><span class="menu-icon">✦</span><span>Χιονόπτωση ανά ώρα (cm/h)</span></label>
+  <label class="option-item"><input type="radio" name="wrfField" value="snow_total"><span class="menu-icon">Σ</span><span>Συνολική χιονόπτωση (cm)</span></label>
+
+  <div class="menu-group-title">Καθ’ ύψος</div>
+  <div class="upper-level-control" id="upperLevelControl">
+    <div class="upper-level-head"><span>Θερμοκρασία καθ’ ύψος</span><strong id="upperLevelValue">925 hPa</strong></div>
+    <input class="upper-level-range" id="upperLevelSlider" type="range" min="0" max="3" value="0" step="1" aria-label="Επιλογή ισοβαρικού επιπέδου θερμοκρασίας">
+    <div class="upper-level-ticks"><span>925</span><span>850</span><span>700</span><span>500 hPa</span></div>
+  </div>
+  <div id="upperLevelRadios" style="display:none" aria-hidden="true">
+    <input type="radio" name="wrfField" value="upper_925">
+    <input type="radio" name="wrfField" value="upper_850">
+    <input type="radio" name="wrfField" value="upper_700">
+    <input type="radio" name="wrfField" value="upper_500">
+  </div>
+  <label class="option-item"><input type="radio" name="wrfField" value="freezing_level"><span class="menu-icon">❄</span><span>Επίπεδο παγοποίησης 0°C (m)</span></label>
+  <label class="option-item"><input type="radio" name="wrfField" value="vertical_velocity_700"><span class="menu-icon">↕</span><span>Κατακόρυφη ταχύτητα 700 hPa (m/s)</span></label>
+
+  <div class="menu-group-title">Εργαλεία</div>
+  <div class="tools-grid">
+    <a id="meteogramOpen" class="option-item meteogram-menu-link" href="./meteogram.html"><span class="meteogram-menu-icon" aria-hidden="true">▥</span><span>Μετεωγράμματα</span></a>
+    <a id="stationsNetworkLink" class="stations-network-link" href="https://www.meteo.gr/Gmap.cfm" target="_blank" rel="noopener noreferrer"><span class="stations-network-icon" aria-hidden="true">◎</span><span>Σταθμοί ΕΑΑ</span></a>
   </div>
 
-  <div class="param-section">
-    <div class="section-title">Χάρτες Μαγνησίας</div>
-    <div class="special-maps-accordion open" id="specialMapsAccordion">
-      <button class="special-maps-heading" id="specialMapsToggle" type="button" aria-expanded="true" aria-controls="specialMapsContent">
-        <span aria-hidden="true">▦</span>
-        <span>Χάρτες Μαγνησίας</span>
-        <span class="special-maps-chevron" aria-hidden="true">›</span>
-      </button>
-      <div class="special-maps-content" id="specialMapsContent">
-        <button class="special-map-action active" id="magnesiaCompositeAction" type="button" aria-pressed="true">
-          <span aria-hidden="true">☁</span>
-          <span>Νεφοκάλυψη + Υετός</span>
-          <span class="special-map-arrow" aria-hidden="true">›</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div class="param-section">
-    <div class="section-title">Σταθμοί</div>
-    <a id="stationsNetworkLink" class="stations-network-link" href="https://www.meteo.gr/Gmap.cfm" target="_blank" rel="noopener noreferrer">
-      <span class="stations-network-icon" aria-hidden="true">⌖</span>
-      <span>ΟΛΟ ΤΟ ΔΙΚΤΥΟ ΣΤΑΘΜΩΝ ΕΑΑ</span>
-      <span class="stations-network-arrow" aria-hidden="true">↗</span>
-    </a>
-  </div>
-
-  <div class="param-section">
-    <div class="section-title">Εργαλεία πρόγνωσης</div>
-    <a id="meteogramOpen" class="option-item meteogram-menu-link" href="./meteogram.html">
-      <span class="meteogram-menu-icon" aria-hidden="true">▥</span>
-      <span>Μετεωγράμματα</span>
-      <span class="meteogram-menu-arrow" aria-hidden="true">›</span>
-    </a>
-  </div>
-
-  <div class="param-section">
-    <div class="section-title">Επίπεδα Χάρτη</div>
-    <label class="option-item"><input id="wrfToggle" type="checkbox" checked><span>Δεδομένα WRF</span></label>
-    <label class="option-item"><input id="baseMapToggle" type="checkbox"><span>OpenStreetMap</span></label>
-    <label class="option-item"><input id="satelliteToggle" type="checkbox" checked><span>Δορυφορική εικόνα (Esri World Imagery)</span></label>
-    <label class="option-item"><input id="geoReferenceToggle" type="checkbox" checked><span>Ακτογραμμές και ονόματα τοπωνυμίων</span></label>
-  </div>
+  <div class="menu-group-title">Χάρτης</div>
+  <label class="option-item"><input id="wrfToggle" type="checkbox" checked><span>Δεδομένα WRF</span></label>
+  <label class="option-item"><input id="baseMapToggle" type="checkbox"><span>OpenStreetMap</span></label>
+  <label class="option-item"><input id="satelliteToggle" type="checkbox" checked><span>Δορυφορική εικόνα (Esri)</span></label>
+  <label class="option-item"><input id="geoReferenceToggle" type="checkbox" checked><span>Ακτογραμμές και τοπωνύμια</span></label>
   <div class="status-box" id="status">Αναμονή φόρτωσης wrf_data.js...</div>
 </aside>
 
@@ -1143,8 +1154,7 @@ function getPhysicsFilteredSnowFrame(S, D, snowIdx, wrfIdx, mode) {
         }
 
         const precipMm = Number(rainFrame?.[i]?.[j]);
-        const t2Raw = Number(t2Frame?.[i]?.[j]);
-        const t2 = t2Raw;
+        const t2 = Number(t2Frame?.[i]?.[j]);
         const hgt = Number(hgtGrid?.[i]?.[j]);
         const fzl = Number(fzlFrame?.[i]?.[j]);
         const td = dewpointAt(i, j, t2);
@@ -1185,8 +1195,7 @@ function getPhysicsFilteredSnowFrame(S, D, snowIdx, wrfIdx, mode) {
       }
 
       if (mode === 'snow') {
-        const t2Raw = Number(t2Frame?.[i]?.[j]);
-        const t2 = t2Raw;
+        const t2 = Number(t2Frame?.[i]?.[j]);
         const fzl = Number(fzlFrame?.[i]?.[j]);
         const hgt = Number(hgtGrid?.[i]?.[j]);
 
@@ -1285,6 +1294,8 @@ class SmoothWRFOverlay {
         ? [[0,[126,34,206]],[300,[59,130,246]],[600,[6,182,212]],[900,[16,185,129]],[1300,[234,179,8]],[1800,[249,115,22]],[2500,[220,38,38]]]
       : this.type === 'vertical_velocity_700'
         ? [[-2.0,[35,70,190]],[-1.0,[55,145,220]],[-0.25,[150,215,235]],[0,[238,242,245]],[0.25,[255,205,135]],[1.0,[235,105,65]],[2.0,[155,25,45]]]
+      : this.type === 'inversion_925'
+        ? [[-8,[30,64,175]],[-5,[37,99,235]],[-3,[56,189,248]],[-1,[165,243,252]],[0,[241,245,249]],[1,[254,240,138]],[2,[253,186,116]],[4,[249,115,22]],[6,[220,38,38]],[9,[126,34,206]]]
       : this.type === 'wind'
         ? [[0,[226,232,240]],[7.2,[125,211,252]],[14.4,[56,189,248]],[21.6,[34,197,94]],[28.8,[250,204,21]],[36,[249,115,22]],[54,[220,38,38]],[72,[126,34,206]]]
         : [[0.03,[219,234,254]],[0.5,[147,197,253]],[1,[56,189,248]],[2.5,[34,197,94]],[5,[234,179,8]],[10,[249,115,22]],[20,[220,38,38]],[40,[126,34,206]]];
@@ -1333,14 +1344,14 @@ class SmoothWRFOverlay {
     const field = this.type === 'temp' ? this.data.T2
       : this.type === 'rain' ? (this.data.RAIN_HOURLY || this.data.RAIN)
       : this.type === 'cloud' ? this.data.CLOUD
-      : (this.type === 'snow' || this.type === 'snow_total' || this.type === 'freezing_level' || this.type === 'vertical_velocity_700') ? this.data.CUSTOM_FIELD
+      : (this.type === 'snow' || this.type === 'snow_total' || this.type === 'freezing_level' || this.type === 'vertical_velocity_700' || this.type === 'inversion_925') ? this.data.CUSTOM_FIELD
       : null;
-    let vals = this.type === 'wind'
+    const vals = this.type === 'wind'
       ? (this.data.U10?.[this.index] || []).map((row, i) => row.map((u, j) => Math.hypot(Number(u), Number(this.data.V10?.[this.index]?.[i]?.[j])) * 3.6))
       : this.type === 'rain_total' ? getAccumulatedRain(this.data, this.index, rainHours) : field?.[this.index];
     if (this.type === 'wind') this.opacity = 0.44;
     else if (this.type === 'cloud') this.opacity = 0.72;
-    else if (this.type === 'temp' || this.type === 'freezing_level') this.opacity = 0.55 * temperatureOverlayOpacity;
+    else if (this.type === 'temp' || this.type === 'freezing_level' || this.type === 'inversion_925') this.opacity = 0.58 * temperatureOverlayOpacity;
     else if (this.type === 'snow' || this.type === 'snow_total') this.opacity = 0.62;
     else this.opacity = 0.44;
     const lat = this.data.lats;
@@ -1615,7 +1626,7 @@ function renderMagnesiaComposite(index) {
     legend.insertBefore(cloudLegend, $('legendScale'));
   }
   $('legendScale').style.background = 'linear-gradient(90deg,#dbeafe,#93c5fd,#38bdf8,#22c55e,#eab308,#f97316,#dc2626)';
-  $('legendLabels').innerHTML = '<span>Υετός (mm/h)</span><span>0.03</span><span>1</span><span>5</span><span>10+</span>';
+  $('legendLabels').innerHTML = '<span>Υετός (mm/h)</span><span>0.03</span><span>0.5</span><span>1</span><span>2.5</span><span>5</span><span>10</span><span>20+</span>';
   status('Συνδυαστική προβολή Μαγνησίας: νεφοκάλυψη + ωριαίος υετός.');
 }
 function setMagnesiaMode(active, restoreField = true) {
@@ -1633,6 +1644,7 @@ function setMagnesiaMode(active, restoreField = true) {
   }
   const magnesiaAction = $('magnesiaCompositeAction');
   if (magnesiaAction) { magnesiaAction.classList.toggle('active', magnesiaModeActive); magnesiaAction.setAttribute('aria-pressed', String(magnesiaModeActive)); }
+  if (typeof syncQuickButtons === 'function') syncQuickButtons();
   if (magnesiaModeActive) {
     map.setMaxBounds(MAGNESIA_BOUNDS.pad(0.015)); map.options.maxBoundsViscosity = 1.0;
     map.setMaxZoom(14);
@@ -1902,6 +1914,36 @@ function renderData(index) {
     if (activeGridPoint && gridPointPanel.classList.contains('open')) updateGridPanel();
     return;
   }
+  if (selectedField === 'inversion_925') {
+    const recordIndex = getUpperRecordIndex(index, D.times);
+    cloudOverlay.setVisible(false);
+    upperTempOverlay.setVisible(false);
+    windParticles.setData(D, index, false);
+    try {
+      if (recordIndex < 0 || !Array.isArray(D.T2?.[index])) throw new Error('Δεν βρέθηκε αντίστοιχο βήμα 925 hPa / T2.');
+      const t925 = decodeUpperTemperature(925, recordIndex);
+      const t2 = D.T2[index];
+      const grid = t925.map((row,i)=>row.map((v,j)=>{
+        const surface = Number(t2?.[i]?.[j]);
+        return Number.isFinite(v) && Number.isFinite(surface) ? v - surface : NaN;
+      }));
+      wrfOverlay.setData({lats:D.lats,lons:D.lons,CUSTOM_FIELD:[grid]},'inversion_925',0);
+      wrfOverlay.setVisible(true);
+      $('legendTitle').textContent = 'Αναστροφή θερμοκρασίας 925 hPa − 2m (°C)';
+      $('legendScale').style.background = 'linear-gradient(90deg,#1e40af,#2563eb,#38bdf8,#a5f3fc,#f1f5f9,#fef08a,#fdba74,#f97316,#dc2626,#7e22ce)';
+      $('legendLabels').innerHTML = '<span>−8</span><span>−5</span><span>−3</span><span>−1</span><span>0</span><span>+2</span><span>+4</span><span>+6</span><span>+9</span>';
+      status('Αναστροφή θερμοκρασίας: θετικές τιμές = θερμότερα στα 925 hPa από 2m, πιθανή αναστροφή/ψυχρή λίμνη. Αρνητικές = κανονική πτώση με ύψος.');
+    } catch(error) {
+      wrfOverlay.setVisible(false);
+      status(`Σφάλμα χάρτη αναστροφής: ${error.message}`);
+    }
+    $('timeSlider').value = index; updateTimeSliderProgress();
+    $('timeLabel').textContent = `Βήμα ${String(index + 1).padStart(2, '0')} / ${D.times.length}`;
+    updateTimeDisplay(index, D);
+    $('prevTime').disabled = index <= 0; $('nextTime').disabled = index >= D.times.length - 1;
+    if (activeGridPoint && gridPointPanel.classList.contains('open')) updateGridPanel();
+    return;
+  }
   if (selectedField.startsWith('upper_')) {
     const level = selectedField.slice(6);
     const levelHpa = Number(level);
@@ -2129,14 +2171,25 @@ document.addEventListener('keydown', (e) => {
 });
 toggleDrawer(false);
 $('magnesiaCompositeAction').addEventListener('click', () => {
-  setMagnesiaMode(!magnesiaModeActive);
+  if (!magnesiaModeActive) setMagnesiaMode(true);
   if (window.matchMedia('(max-width: 600px)').matches) toggleDrawer(false);
 });
-$('specialMapsToggle').addEventListener('click', () => {
-  const accordion = $('specialMapsAccordion');
-  const expanded = accordion.classList.toggle('open');
-  $('specialMapsToggle').setAttribute('aria-expanded', String(expanded));
+document.querySelectorAll('[data-quick-field]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const radio = document.querySelector(`input[name="wrfField"][value="${btn.dataset.quickField}"]`);
+    if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change', {bubbles:true})); }
+  });
 });
+function syncQuickButtons() {
+  const selected = document.querySelector('input[name="wrfField"]:checked')?.value;
+  document.querySelectorAll('[data-quick-field]').forEach(btn => btn.classList.toggle('active', !magnesiaModeActive && btn.dataset.quickField === selected));
+  const rainLabel = $('quickRainPeriodLabel');
+  if (rainLabel) rainLabel.textContent = `${$('rainPeriod')?.value || 24}ωρο`;
+}
+$('rainPeriod').addEventListener('change', syncQuickButtons);
+document.querySelectorAll('input[name="wrfField"]').forEach(radio => radio.addEventListener('change', syncQuickButtons));
+$('magnesiaCompositeAction').addEventListener('click', syncQuickButtons);
+syncQuickButtons();
 
 /* ===== GEOGRAPHIC PLACE SEARCH ===== */
 let placeSearchMarker = null;
@@ -2295,6 +2348,7 @@ $('timeSlider').addEventListener('input', e => { stopTimePlayback(); gridHoverTi
 function updateTimeSliderProgress() { const el = $('timeSlider'); const max = Number(el.max) || 0; const value = Number(el.value) || 0; el.style.setProperty('--range-progress', (max ? value / max * 100 : 0) + '%'); }
 $('timeSlider').addEventListener('input', updateTimeSliderProgress);
 updateTimeSliderProgress();
+let keepDrawerOpenForUpperSlider = false;
 document.querySelectorAll('input[name="wrfField"]').forEach(radio => {
   radio.addEventListener('change', () => {
     gridHoverTip.style.display = 'none';
@@ -2302,7 +2356,7 @@ document.querySelectorAll('input[name="wrfField"]').forEach(radio => {
     if (magnesiaModeActive) setMagnesiaMode(false, false);
     $('rainPeriodWrap').style.display = getSelectedField() === 'rain_total' ? 'flex' : 'none';
     renderData(Number($('timeSlider').value));
-    if (window.matchMedia('(max-width: 600px)').matches) toggleDrawer(false);
+    if (!keepDrawerOpenForUpperSlider && window.matchMedia('(max-width: 600px)').matches) toggleDrawer(false);
   });
 });
 const upperLevelSlider = $('upperLevelSlider');
@@ -2313,8 +2367,10 @@ function selectUpperPressureLevel(index) {
   upperLevelValue.textContent = `${level} hPa`;
   const radio = document.querySelector(`input[name="wrfField"][value="upper_${level}"]`);
   if (radio && !radio.checked) {
+    keepDrawerOpenForUpperSlider = true;
     radio.checked = true;
     radio.dispatchEvent(new Event('change', {bubbles:true}));
+    keepDrawerOpenForUpperSlider = false;
   }
   const pct = (Number(upperLevelSlider.value) / 3) * 100;
   upperLevelSlider.style.background = `linear-gradient(90deg,var(--cyan) ${pct}%,rgba(111,145,168,.28) ${pct}%)`;
@@ -2540,8 +2596,7 @@ function updateGridPanel() {
   if (!activeGridPoint) return;
   const D = getWRFData();
   const index = Number($('timeSlider').value) || 0;
-  const rawTemp = valueAtGrid(D?.T2, index, activeGridPoint);
-  const temp = rawTemp;
+  const temp = valueAtGrid(D?.T2, index, activeGridPoint);
   updateGridDewpoint(D || {}, index);
   const selectedField = getSelectedField();
   const rainHours = Number($('rainPeriod')?.value || 24);
@@ -2582,9 +2637,9 @@ function updateGridPanel() {
       const q2 = valueAtGrid(D?.Q2, index, activeGridPoint);
       let psfc = valueAtGrid(D?.PSFC, index, activeGridPoint);
       if (psfc !== null && psfc < 2000) psfc *= 100;
-      if (q2 !== null && psfc !== null && rawTemp !== null && q2 > 0 && psfc > 0) {
+      if (q2 !== null && psfc !== null && temp !== null && q2 > 0 && psfc > 0) {
         const e = (q2 * psfc) / (0.622 + 0.378 * q2);
-        const es = 611.2 * Math.exp((17.67 * rawTemp) / (rawTemp + 243.5));
+        const es = 611.2 * Math.exp((17.67 * temp) / (temp + 243.5));
         humidity = Math.max(0, Math.min(100, 100 * e / es));
       }
     }
@@ -2614,9 +2669,9 @@ function updateGridPanel() {
     const q2 = valueAtGrid(D?.Q2, index, activeGridPoint);
     let psfc = valueAtGrid(D?.PSFC, index, activeGridPoint);
     if (psfc !== null && psfc < 2000) psfc *= 100;
-    if (q2 !== null && psfc !== null && rawTemp !== null && q2 > 0 && psfc > 0) {
+    if (q2 !== null && psfc !== null && temp !== null && q2 > 0 && psfc > 0) {
       const e = (q2 * psfc) / (0.622 + 0.378 * q2);
-      const tc = rawTemp;
+      const tc = temp;
       const es = 611.2 * Math.exp((17.67 * tc) / (tc + 243.5));
       humidity = Math.max(0, Math.min(100, 100 * e / es));
     }
