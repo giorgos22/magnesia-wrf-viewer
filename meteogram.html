@@ -111,6 +111,13 @@ const REGIONS=[
  {name:'Μηλίνα',lat:39.16919,lon:23.23575}
 ];
 let selectedRegion=REGIONS[0];
+// Point forecast from index.html: ?lat=..&lon=..&name=..&view=summary|meteogram
+const urlParams=new URLSearchParams(location.search);
+const urlLat=Number(urlParams.get('lat')),urlLon=Number(urlParams.get('lon'));
+if(Number.isFinite(urlLat)&&Number.isFinite(urlLon)&&urlParams.has('lat')&&urlParams.has('lon')){
+ selectedRegion={name:urlParams.get('name')||'Επιλεγμένο σημείο',lat:urlLat,lon:urlLon};
+}
+const urlView=urlParams.get('view');
 const fmt=s=>{const d=new Date(s);return d.toLocaleString('el-GR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
 let autoFollowNow=true;
 function syncSliderToNow(){
@@ -131,7 +138,7 @@ function fromWRF(w,target){
  if(!w||!Array.isArray(w.times)||!Array.isArray(w.lats)||!Array.isArray(w.lons))throw Error('Δεν βρέθηκαν τα βασικά πεδία του wrf_data.js');
  let best={d:Infinity,j:0,i:0};
  for(let j=0;j<w.lats.length;j++)for(let i=0;i<w.lats[j].length;i++){
-  const d=(w.lats[j][i]-target.lat)**2*Math.cos(target.lat*Math.PI/180)**2+(w.lons[j][i]-target.lon)**2;
+  const d=(w.lats[j][i]-target.lat)**2+((w.lons[j][i]-target.lon)*Math.cos(target.lat*Math.PI/180))**2;
   if(d<best.d)best={d,j,i};
  }
  const pick=k=>w[k].map(frame=>Number(frame?.[best.j]?.[best.i]));
@@ -512,4 +519,5 @@ $('timeRange').addEventListener('input',()=>{autoFollowNow=false;$('syncStatus')
 $('syncNowBtn').addEventListener('click',()=>{autoFollowNow=true;syncSliderToNow()});
 setInterval(()=>{if(autoFollowNow&&data)syncSliderToNow()},60000);
 $('summaryBtn').addEventListener('click',openSummary);$('regionsBtn').addEventListener('click',openRegions);$('regionsClose').addEventListener('click',closeRegions);$('regionsBackdrop').addEventListener('click',e=>{if(e.target===$('regionsBackdrop'))closeRegions()});$('summaryClose').addEventListener('click',closeSummary);$('summaryBackdrop').addEventListener('click',e=>{if(e.target===$('summaryBackdrop'))closeSummary()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSummary();closeRegions()}});window.addEventListener('resize',()=>{if(data)render()});loadEmbeddedWRF();
+if(urlView==='summary'&&data)openSummary();
 </script></body></html>
