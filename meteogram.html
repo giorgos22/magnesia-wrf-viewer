@@ -134,16 +134,29 @@ function fromWRF(w,target){
  if(!w||!Array.isArray(w.times)||!Array.isArray(w.lats)||!Array.isArray(w.lons))throw Error('Δεν βρέθηκαν τα βασικά πεδία του wrf_data.js');
  let best={d:Infinity,j:0,i:0};
  for(let j=0;j<w.lats.length;j++)for(let i=0;i<w.lats[j].length;i++){
-  const d=(w.lats[j][i]-target.lat)**2*Math.cos(target.lat*Math.PI/180)**2+(w.lons[j][i]-target.lon)**2;
+  const d=(w.lats[j][i]-target.lat)**2+((w.lons[j][i]-target.lon)*Math.cos(target.lat*Math.PI/180))**2;
   if(d<best.d)best={d,j,i};
  }
  const pick=k=>w[k].map(frame=>Number(frame?.[best.j]?.[best.i]));
  const t=pick('T2'),u=pick('U10'),v=pick('V10'),ps=pick('PSFC'),rain=pick('RAIN_HOURLY'),cloud=pick('CLOUD'),q=pick('Q2');
- const cloudProfile=Array.isArray(w.CLOUD_PROFILE)?w.CLOUD_PROFILE:null;
  const rawProfiles=Array.isArray(w.PROFILE)?w.PROFILE:null;
+ // Cloud profile may be exported as fraction 0-1 or percent 0-100.
+ // Fall back to PROFILE[].cloud_fraction_pct when CLOUD_PROFILE is absent/empty.
+ let cloudProfile=Array.isArray(w.CLOUD_PROFILE)?w.CLOUD_PROFILE.map(row=>Array.isArray(row)?row.map(v=>Number(v)||0):[]):null;
+ const profMax=cloudProfile?Math.max(0,...cloudProfile.flat()):0;
+ if((!cloudProfile||profMax<=0)&&rawProfiles){
+  cloudProfile=rawProfiles.map(pr=>Array.isArray(pr?.cloud_fraction_pct)?pr.cloud_fraction_pct.map(v=>Number(v)||0):[]);
+ }
+ if(cloudProfile){
+  const mx=Math.max(0,...cloudProfile.flat());
+  if(mx>0&&mx<=1.5)cloudProfile=cloudProfile.map(row=>row.map(v=>v*100));
+ }
+ // Total cloud cover scale guard.
+ let cloudPct=cloud;
+ if(cloudPct.length&&Math.max(...cloudPct.map(x=>Math.abs(Number(x)||0)))<=1.5)cloudPct=cloudPct.map(x=>(Number(x)||0)*100);
  const cloudHeights=Array.isArray(rawProfiles?.[0]?.height_agl_m)?rawProfiles[0].height_agl_m.map(x=>Number(x)/1000):null;
  const rh=q.map((qv,i)=>{const tk=t[i]+273.15, e=qv*ps[i]/(0.622+0.378*qv), es=611.2*Math.exp(17.67*t[i]/(t[i]+243.5));return Math.max(0,Math.min(100,100*e/es))});
- return {location:target.name,requested_lat:target.lat,requested_lon:target.lon,latitude:w.lats[best.j][best.i],longitude:w.lons[best.j][best.i],grid_j:best.j,grid_i:best.i,times:w.times,temp_c:t,wind_ms:u.map((x,i)=>Math.hypot(x,v[i])),wind_dir_deg:u.map((x,i)=>(Math.atan2(-x,-v[i])*180/Math.PI+360)%360),rain_mm:rain.map(x=>Math.max(0,Number(x)||0)),cloud_pct:cloud,cloud_profile:cloudProfile,cloud_heights_km:cloudHeights,raw_profiles:rawProfiles,profile_location:w.meta?.profile_location||null,psfc_hpa:ps.map(x=>x/100),rh_pct:rh};
+ return {location:target.name,requested_lat:target.lat,requested_lon:target.lon,latitude:w.lats[best.j][best.i],longitude:w.lons[best.j][best.i],grid_j:best.j,grid_i:best.i,times:w.times,temp_c:t,wind_ms:u.map((x,i)=>Math.hypot(x,v[i])),wind_dir_deg:u.map((x,i)=>(Math.atan2(-x,-v[i])*180/Math.PI+360)%360),rain_mm:rain.map(x=>Math.max(0,Number(x)||0)),cloud_pct:cloudPct,cloud_profile:cloudProfile,cloud_heights_km:cloudHeights,raw_profiles:rawProfiles,profile_location:w.meta?.profile_location||null,psfc_hpa:ps.map(x=>x/100),rh_pct:rh};
 }
 function loadEmbeddedWRF(){
  try{
@@ -707,6 +720,17 @@ function drawRainCloud(){
  }
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.drawImage(drawRainCloud._cache.canvas,pl,pt,pw,ph);ctx.restore();
+ // If profile disagrees with this point's total cloud cover, overlay total
+ // cloud columns so 100% never shows as clear sky.
+ const colW=pw/Math.max(1,n-1);
+ data.cloud_pct.forEach((raw,i)=>{
+  const cf=Math.max(0,Math.min(100,Number(raw)||0));if(cf<2)return;
+  const row=Array.isArray(prof?.[i])?prof[i]:[];
+  const pm=row.length?Math.max(...row.map(v=>Number(v)||0)):0;
+  if(pm>=cf*0.5)return;
+  ctx.fillStyle='rgba(190,200,212,'+(0.10+0.38*cf/100).toFixed(3)+')';
+  ctx.fillRect(x(i)-colW/2,pt,colW,ph);
+ });
 
  for(let i=0;i<n;i++){
   const left=i===0?pl:(x(i-1)+x(i))/2,right=i===n-1?pl+pw:(x(i)+x(i+1))/2;
