@@ -44,7 +44,7 @@
 
 .back-home{box-sizing:border-box;text-decoration:none;font-size:29px;font-weight:800;line-height:1;transition:background .15s,border-color .15s}
 .back-home:hover,.back-home:focus{background:linear-gradient(145deg,#185477,#142b42);border-color:#55dcff;color:#fff;outline:none}
-.graph-picker{position:relative;margin:12px 0}.graph-picker>button{width:100%;padding:13px;font-size:15px}.graph-menu{display:none;position:absolute;z-index:30;left:0;right:0;top:calc(100% + 8px);background:#13263c;border:1px solid #31516e;border-radius:14px;padding:8px;box-shadow:0 16px 40px #0008}.graph-menu.open{display:grid;gap:8px}.graph-menu button{text-align:left;padding:13px;font-size:15px}.extra-graph{display:none}.extra-graph.open{display:block}</style></head><body><div class="wrap">
+.graph-row{display:flex;gap:10px;margin:12px 0}.graph-row>button{flex:1;padding:13px;font-size:15px}.graph-row>button.active{background:#0e74b4;color:#fff}.graph-row .graph-picker{flex:1;margin:0}.graph-picker{position:relative}.graph-picker>button{width:100%;padding:13px;font-size:15px}.graph-menu{display:none;position:absolute;z-index:30;left:0;right:0;top:calc(100% + 8px);background:#13263c;border:1px solid #31516e;border-radius:14px;padding:8px;box-shadow:0 16px 40px #0008}.graph-menu.open{display:grid;gap:8px}.graph-menu button{text-align:left;padding:13px;font-size:15px}.extra-graph{display:none}.extra-graph.open{display:block}</style></head><body><div class="wrap">
 <header><div class="brand"><a class="logo back-home" href="./index.html" aria-label="Επιστροφή στην αρχική σελίδα χάρτη" title="Επιστροφή στην αρχική σελίδα">←</a><div><h1>MAGNESIA METEOGRAM</h1><div class="main-region" id="mainRegionName">Κωφοί Μαγνησίας</div><div class="sub">Model Tsiantos · WRF-ARW</div></div></div><div class="actions"><button id="summaryBtn">▦ Συνοπτική πρόγνωση</button><button id="regionsBtn">⌖ Περιοχές</button></div></header>
 <div class="regions-backdrop" id="regionsBackdrop" aria-hidden="true">
  <section class="regions-modal" role="dialog" aria-modal="true" aria-labelledby="regionsTitle">
@@ -71,7 +71,7 @@
  <div class="wind-alert" id="windAlert" style="display:none"><div class="sock">🚩</div><strong>Ισχυρός άνεμος</strong><small id="windAlertValue">— km/h</small></div>
 </section>
 <div class="controls"><span class="selected-place" id="selectedPlaceLabel"><span class="place-caption">ΠΕΡΙΟΧΗ ΠΡΟΓΝΩΣΗΣ</span><strong>Κωφοί Μαγνησίας</strong></span><label for="timeRange">Χρονική εξέλιξη:</label><input id="timeRange" type="range" min="0" max="47" value="0"><span class="time" id="timeLabel">—</span><button type="button" id="syncNowBtn" class="sync-now">⏱ Τώρα</button><span id="syncStatus" class="sync-status">Αυτόματος συγχρονισμός</span></div>
-<div class="grid"><section class="panel wide"><h2>Υετός & κατακόρυφη νέφωση</h2><p>Υετός (mm/h) · κατανομή νεφών καθ’ ύψος (km) · τύπος φαινομένων</p><canvas id="rainCloudChart" class="rain-cloud-chart"></canvas><div class="chart-legend"><span><i class="legend-rain"></i> Πιθανοί όμβροι (0.2 mm)</span><span><i class="legend-heavy-rain"></i> Έντονη βροχή (4.5 mm)</span><span><i class="legend-storm"></i> Καταιγίδα (&gt; 5.2 mm)</span><span><i class="legend-sleet"></i> Υγρό χιόνι / χιονόνερο</span><span><i class="legend-snow"></i> Χιόνι</span><span>🌫️ Ομίχλη</span><span><i class="legend-cloud"></i> Νέφη WRF (χαμηλά/μεσαία/υψηλά)</span><span class="cloud-source">Συνεχής απεικόνιση από τα 34 κατακόρυφα επίπεδα WRF · χρωματική αναγνώριση είδους υετού & ομίχλης</span></div></section><div class="graph-picker wide"><button id="graphPickerBtn" type="button">📊 Άλλα γραφήματα ▾</button><div class="graph-menu" id="graphMenu"><button type="button" data-graph="tempPanel">🌡️ Θερμοκρασία</button><button type="button" data-graph="windPanel">💨 Άνεμος</button><button type="button" data-graph="humidityPanel">💧 Υγρασία</button></div></div><section class="panel wide extra-graph" id="tempPanel"><h2>Θερμοκρασία & αίσθηση καιρού</h2><p>Θερμοκρασία 2 m (°C)</p><canvas id="tempChart"></canvas></section><section class="panel wide extra-graph" id="windPanel"><h2>Άνεμος στα 10 m</h2><p>Ταχύτητα (km/h) · κατεύθυνση ροής ανέμου με βελάκια (προς τα πού πνέει)</p><canvas id="windChart" style="height:230px"></canvas></section><section class="panel wide extra-graph" id="humidityPanel"><h2>Σχετική υγρασία</h2><p>Υγρασία 2 m (%)</p><canvas id="humidityChart"></canvas></section></div>
+<div class="grid"><div class="graph-row wide"><button id="mainGraphBtn" type="button" class="active">🌧️ Υετός & νέφωση</button><div class="graph-picker wide"><button id="graphPickerBtn" type="button">📈 Άλλα γραφήματα ▾</button><div class="graph-menu" id="graphMenu"><button type="button" data-graph="tempPanel">🌡️ Θερμοκρασία</button><button type="button" data-graph="windPanel">💨 Άνεμος</button><button type="button" data-graph="humidityPanel">💧 Υγρασία</button></div></div></div><section class="panel wide" id="rainPanel"><h2>Υετός & κατακόρυφη νέφωση</h2><p>Υετός (mm/h) · κατανομή νεφών καθ’ ύψος (km) · τύπος φαινομένων</p><canvas id="rainCloudChart" class="rain-cloud-chart"></canvas><div class="chart-legend"><span><i class="legend-rain"></i> Πιθανοί όμβροι (0.2 mm)</span><span><i class="legend-heavy-rain"></i> Έντονη βροχή (4.5 mm)</span><span><i class="legend-storm"></i> Καταιγίδα (&gt; 5.2 mm)</span><span><i class="legend-sleet"></i> Υγρό χιόνι / χιονόνερο</span><span><i class="legend-snow"></i> Χιόνι</span><span>🌫️ Ομίχλη</span><span><i class="legend-cloud"></i> Νέφη WRF (χαμηλά/μεσαία/υψηλά)</span><span class="cloud-source">Συνεχής απεικόνιση από τα 34 κατακόρυφα επίπεδα WRF · χρωματική αναγνώριση είδους υετού & ομίχλης</span></div></section><section class="panel wide extra-graph" id="tempPanel"><h2>Θερμοκρασία & αίσθηση καιρού</h2><p>Θερμοκρασία 2 m (°C)</p><canvas id="tempChart"></canvas></section><section class="panel wide extra-graph" id="windPanel"><h2>Άνεμος στα 10 m</h2><p>Ταχύτητα (km/h) · κατεύθυνση ροής ανέμου με βελάκια (προς τα πού πνέει)</p><canvas id="windChart" style="height:230px"></canvas></section><section class="panel wide extra-graph" id="humidityPanel"><h2>Σχετική υγρασία</h2><p>Υγρασία 2 m (%)</p><canvas id="humidityChart"></canvas></section></div>
 <footer>MAGNESIA WRF · Πειραματική έκδοση · Οι διευθύνσεις ανέμου είναι μέση επικρατούσα διεύθυνση. Τα σύμβολα νύχτας αλλάζουν αυτόματα με την ώρα. Καταιγίδα και ομίχλη είναι εκτιμήσεις από τα πεδία WRF.</footer></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -647,13 +647,90 @@ function current(){
  $('windAlert').style.display=wind>=45?'block':'none';$('windAlertValue').textContent=num(wind,0)+' km/h · '+bft+' Bft';
  if(wind>=45){$('wxText').textContent=label+' · Δυνατός άνεμος'}
 }
-function draw(id,values,color,opt={}){let c=$(id);if(!c||!Array.isArray(values)||!values.length)return;let ctx=c.getContext('2d'),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight),dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);let a=values.map(Number).filter(Number.isFinite);if(!a.length)return;let min=opt.min??Math.min(...a),max=opt.max??Math.max(...a);if(max===min){max++;min--}let ex=(max-min)*.12;min-=ex;max+=ex;let p={l:42,r:12,t:12,b:28},pw=w-p.l-p.r,ph=h-p.t-p.b,x=i=>p.l+i/(values.length-1||1)*pw,y=v=>p.t+(max-v)/(max-min)*ph;ctx.font='11px system-ui';ctx.fillStyle='#91a8bf';ctx.strokeStyle='#2a4058';for(let k=0;k<=4;k++){let v=min+(max-min)*k/4,yy=y(v);ctx.beginPath();ctx.moveTo(p.l,yy);ctx.lineTo(w-p.r,yy);ctx.stroke();ctx.fillText(v.toFixed(0),4,yy+4)}ctx.beginPath();values.forEach((v,i)=>i?ctx.lineTo(x(i),y(+v)):ctx.moveTo(x(i),y(+v)));ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();ctx.lineTo(x(values.length-1),h-p.b);ctx.lineTo(x(0),h-p.b);ctx.closePath();ctx.fillStyle=color+'22';ctx.fill();let step=Math.max(1,Math.floor(values.length/6));for(let i=0;i<values.length;i+=step){ctx.fillStyle='#91a8bf';ctx.fillText(parseWRFTime(data.times[i]).toLocaleTimeString('el-GR',{timeZone:ATHENS_TZ,hour:'2-digit',hourCycle:'h23'}),Math.max(p.l,Math.min(w-35,x(i)-13)),h-7)}let i=+$('timeRange').value;ctx.beginPath();ctx.arc(x(i),y(+values[i]),4,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=color;ctx.stroke()}
+function draw(id,values,color,opt={}){
+ let c=$(id);if(!c||!Array.isArray(values)||!values.length)return;
+ let ctx=c.getContext('2d'),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight),dpr=window.devicePixelRatio||1;
+ c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ let vals=values.map(Number),a=vals.filter(Number.isFinite);if(!a.length)return;
+ let fixedMin=opt.min!=null,fixedMax=opt.max!=null;
+ let min=fixedMin?opt.min:Math.min(...a),max=fixedMax?opt.max:Math.max(...a);
+ if(max===min){max++;min--}
+ if(!fixedMin||!fixedMax){let ex=(max-min)*.12;if(!fixedMin)min-=ex;if(!fixedMax)max+=ex}
+ let rr=(rx,ry,rw,rh,r)=>{if(ctx.roundRect)ctx.roundRect(rx,ry,rw,rh,r);else ctx.rect(rx,ry,rw,rh)};
+ let p={l:42,r:14,t:22,b:28},pw=w-p.l-p.r,ph=h-p.t-p.b;
+ let x=i=>p.l+i/(values.length-1||1)*pw,y=v=>p.t+(max-v)/(max-min)*ph;
+ // Night bands (Athens time via isNight), behind everything.
+ for(let i=0;i<values.length;i++){
+  if(typeof isNight==='function'&&isNight(i)){
+   let left=i===0?p.l:(x(i-1)+x(i))/2,right=i===values.length-1?p.l+pw:(x(i)+x(i+1))/2;
+   ctx.fillStyle='rgba(15,23,42,.55)';ctx.fillRect(left,p.t,right-left,ph);
+  }
+ }
+ // Grid + y labels.
+ ctx.font='11px system-ui';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+ for(let k=0;k<=4;k++){
+  let v=min+(max-min)*k/4,yy=y(v);
+  ctx.beginPath();ctx.moveTo(p.l,yy);ctx.lineTo(w-p.r,yy);
+  ctx.strokeStyle='rgba(120,160,200,.16)';ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle='#91a8bf';ctx.fillText(v.toFixed(0),4,yy+4);
+ }
+ // Smooth curve path (midpoint quadratics through every hourly point).
+ let trace=()=>{
+  ctx.beginPath();ctx.moveTo(x(0),y(vals[0]));
+  for(let i=1;i<vals.length-1;i++){
+   let mx=(x(i)+x(i+1))/2,my=(y(vals[i])+y(vals[i+1]))/2;
+   ctx.quadraticCurveTo(x(i),y(vals[i]),mx,my);
+  }
+  ctx.lineTo(x(vals.length-1),y(vals[vals.length-1]));
+ };
+ // Gradient fill under curve.
+ trace();ctx.lineTo(x(vals.length-1),p.t+ph);ctx.lineTo(x(0),p.t+ph);ctx.closePath();
+ let grad=ctx.createLinearGradient(0,p.t,0,p.t+ph);
+ grad.addColorStop(0,color+'55');grad.addColorStop(1,color+'05');
+ ctx.fillStyle=grad;ctx.fill();
+ // Glowing line.
+ trace();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
+ ctx.shadowColor=color;ctx.shadowBlur=7;ctx.stroke();ctx.shadowBlur=0;
+ // Max / min labels.
+ let iMax=vals.indexOf(Math.max(...a)),iMin=vals.indexOf(Math.min(...a));
+ ctx.font='700 11px system-ui';ctx.textAlign='center';
+ let label=(i,above)=>{
+  let txt=vals[i].toFixed(1)+(opt.unit||'');
+  let lx=Math.max(p.l+22,Math.min(w-p.r-22,x(i)));
+  let ly=above?Math.max(12,y(vals[i])-9):Math.min(p.t+ph-4,y(vals[i])+16);
+  ctx.fillStyle='rgba(8,17,29,.75)';
+  let tw=ctx.measureText(txt).width;
+  ctx.beginPath();rr(lx-tw/2-5,ly-11,tw+10,15,5);ctx.fill();
+  ctx.fillStyle='#edf5ff';ctx.fillText(txt,lx,ly);
+  ctx.beginPath();ctx.arc(x(i),y(vals[i]),3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+ };
+ label(iMax,true);if(iMin!==iMax)label(iMin,false);
+ // Hour ticks.
+ let step=Math.max(1,Math.floor(values.length/6));
+ ctx.font='11px system-ui';ctx.fillStyle='#91a8bf';
+ for(let i=0;i<values.length;i+=step){
+  ctx.fillText(parseWRFTime(data.times[i]).toLocaleTimeString('el-GR',{timeZone:ATHENS_TZ,hour:'2-digit',hourCycle:'h23'}),Math.max(p.l+10,Math.min(w-25,x(i))),h-7);
+ }
+ // Selected hour: vertical line, point and value bubble.
+ let i=Math.max(0,Math.min(vals.length-1,+$('timeRange').value||0));
+ ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(237,245,255,.65)';ctx.lineWidth=1.2;
+ ctx.beginPath();ctx.moveTo(x(i),p.t);ctx.lineTo(x(i),p.t+ph);ctx.stroke();ctx.restore();
+ ctx.beginPath();ctx.arc(x(i),y(vals[i]),4.5,0,Math.PI*2);
+ ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+ let txt=vals[i].toFixed(1)+(opt.unit||'');
+ ctx.font='700 12px system-ui';let tw=ctx.measureText(txt).width;
+ let bx=Math.max(p.l+2,Math.min(w-p.r-tw-14,x(i)-tw/2-7));
+ let by=y(vals[i])>p.t+34?y(vals[i])-34:y(vals[i])+12;
+ ctx.fillStyle='rgba(8,17,29,.88)';ctx.strokeStyle=color;ctx.lineWidth=1;
+ ctx.beginPath();rr(bx,by,tw+14,20,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#edf5ff';ctx.textAlign='center';ctx.fillText(txt,bx+tw/2+7,by+14);
+}
 function drawWindChart(id,speeds,dirsDeg){
  let c=$(id);if(!c||!Array.isArray(speeds)||!speeds.length)return;
  let ctx=c.getContext('2d'),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight),dpr=window.devicePixelRatio||1;
  c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  let a=speeds.map(Number).filter(Number.isFinite);if(!a.length)return;
- let min=0,max=Math.max(10,Math.ceil(Math.max(...a)*1.18/5)*5);
+ let min=0,max=Math.max(10,Math.ceil(Math.max(...a)*1.18/10)*10);
  let p={l:44,r:16,t:24,b:30},pw=w-p.l-p.r,ph=h-p.t-p.b;
  const n=speeds.length;
  const x=i=>p.l+(i/(n-1||1))*pw;
@@ -853,7 +930,7 @@ function drawRainCloud(){
  const step=Math.max(1,Math.ceil(n/8));
  for(let i=0;i<n;i+=step)ctx.fillText(parseWRFTime(data.times[i]).toLocaleTimeString('el-GR',{timeZone:ATHENS_TZ,hour:'2-digit',hourCycle:'h23'}),x(i),h-7);
 }
-function render(){if(!data)return;computeSnowPhysics(data);current();draw('tempChart',data.temp_c,'#ffd34e');drawWindChart('windChart',data.wind_ms.map(x=>x*3.6),data.wind_dir_deg);draw('humidityChart',data.rh_pct,'#38bdf8',{min:0,max:100});drawRainCloud()}
+function render(){if(!data)return;computeSnowPhysics(data);current();draw('tempChart',data.temp_c,'#ffd34e',{unit:'°C'});drawWindChart('windChart',data.wind_ms.map(x=>x*3.6),data.wind_dir_deg);draw('humidityChart',data.rh_pct,'#38bdf8',{min:0,max:100,unit:'%'});drawRainCloud()}
 function valid(o){let keys=['times','temp_c','wind_ms','wind_dir_deg','rain_mm','cloud_pct','psfc_hpa'];for(let k of keys)if(!Array.isArray(o[k]))throw Error('Λείπει το πεδίο '+k);let n=o.times.length;if(!n||keys.some(k=>o[k].length!==n))throw Error('Οι χρονοσειρές πρέπει να έχουν ίδιο πλήθος τιμών.');if(!Array.isArray(o.rh_pct))o.rh_pct=Array(n).fill(70);if(Array.isArray(o.rain_mm))o.rain_mm=o.rain_mm.map(v=>Math.max(0,Number(v)||0));return o}
 window.addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT'&&e.target.src&&e.target.src.includes('wrf_data.js'))$('statusText').innerHTML='<strong>Αποτυχία φόρτωσης wrf_data.js</strong> · Τοποθετήστε το αρχείο στον ίδιο φάκελο με το HTML.';});
 
@@ -1156,4 +1233,4 @@ setInterval(()=>{if(autoFollowNow&&data)syncSliderToNow()},60000);
 $('summaryBtn').addEventListener('click',openSummary);$('regionsBtn').addEventListener('click',openRegions);$('regionsClose').addEventListener('click',closeRegions);$('regionsBackdrop').addEventListener('click',e=>{if(e.target===$('regionsBackdrop'))closeRegions()});$('summaryClose').addEventListener('click',closeSummary);$('summaryBackdrop').addEventListener('click',e=>{if(e.target===$('summaryBackdrop'))closeSummary()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSummary();closeRegions()}});window.addEventListener('resize',()=>{if(data)render()});$('graphPickerBtn').addEventListener('click',()=>$('graphMenu').classList.toggle('open'));
 document.querySelectorAll('[data-graph]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.extra-graph').forEach(p=>p.classList.toggle('open',p.id===btn.dataset.graph));$('graphMenu').classList.remove('open');$('graphPickerBtn').textContent=btn.textContent+' ▾';render();document.getElementById(btn.dataset.graph).scrollIntoView({behavior:'smooth',block:'start'});}));
 initCloudProfileDomain();
-</script></body></html>
+</script><script>document.getElementById('mainGraphBtn').addEventListener('click',()=>{document.querySelectorAll('.extra-graph').forEach(e=>e.style.display='none');document.getElementById('graphPickerBtn').textContent='📈 Άλλα γραφήματα ▾';document.getElementById('rainPanel').scrollIntoView({behavior:'smooth',block:'start'});});</script></body></html>
