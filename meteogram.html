@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1422"><script src="./wrf_data.js"></script><script src="./wrf_data_snow.js"></script><title>MAGNESIA METEOGRAM — Κωφοί Μαγνησίας</title>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1422"><script src="./wrf_data.js"></script><script src="./wrf_data_snow.js"></script><script src="./wrf_cloud_profile.js"></script><title>MAGNESIA METEOGRAM — Κωφοί Μαγνησίας</title>
 <style>
 :root{color-scheme:dark;--bg:#08111d;--panel:#111e2e;--line:#2a4058;--cyan:#18c9ef;--gold:#ffd84d;--muted:#9eb0c5;--text:#edf5ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#173b5d,#08111d 55%);color:var(--text);font-family:system-ui,Arial,sans-serif}.wrap{max-width:1250px;margin:auto;padding:18px}header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:10px 2px 20px}.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border:1px solid #287eaa;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#123c5a,#101b2b);color:#53dcff;font-size:25px}h1{font-size:clamp(21px,4vw,32px);line-height:1.1;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.file-label{border:1px solid #31516e;background:#172b41;color:#eaf7ff;border-radius:10px;padding:10px 13px;font-weight:650;cursor:pointer}.status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:11px 14px;background:#102338;border:1px solid #24425e;border-radius:12px;color:#c5d8eb;font-size:13px}.dot{width:8px;height:8px;border-radius:50%;background:#ffbf47}.status strong{color:var(--gold)}.weather-now{display:flex;align-items:center;gap:16px;padding:14px 18px;margin:0 0 14px;background:linear-gradient(110deg,#173653,#112235);border:1px solid #31516e;border-radius:15px}.wx-icon{font-size:48px;line-height:1;min-width:58px;text-align:center}.wx-main{font-size:18px;font-weight:800}.wx-detail{font-size:12px;color:#b8cce0;margin-top:4px}.wind-alert{margin-left:auto;text-align:center;min-width:90px;padding:8px 12px;border-radius:12px;background:#203b50;border:1px solid #42627e}.wind-alert .sock{font-size:31px;line-height:1.1}.wind-alert strong{display:block;font-size:12px}.wind-alert small{color:#c4d5e5;font-size:11px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.metric,.panel{background:linear-gradient(145deg,#16273b,#0d1928);border:1px solid var(--line);border-radius:15px;box-shadow:0 10px 30px #0003}.metric{padding:14px}.metric .k{font-size:12px;color:var(--muted)}.metric .v{font-size:25px;font-weight:800;margin-top:4px}.metric .u{font-size:12px;color:#b6c9dc}.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.panel{padding:14px;min-width:0}.panel h2{font-size:15px;margin:0 0 3px;color:#5cdbfa}.panel p{font-size:12px;color:var(--muted);margin:0 0 10px}canvas{width:100%;height:210px;display:block}.weather-now{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:14px 0;background:linear-gradient(110deg,#173653,#112235);border:1px solid #31516e;border-radius:15px;min-width:0}.wx-icon{font-size:43px;line-height:1;min-width:50px;text-align:center}.wx-copy{min-width:0;flex:1}.wx-main{font-size:16px;font-weight:800}.wx-detail{font-size:12px;color:#b8cce0;margin-top:4px}.wind-alert{flex:0 0 auto;text-align:center;min-width:80px;padding:7px 9px;border-radius:11px;background:#203b50;border:1px solid #42627e}.wind-alert .sock{font-size:27px;line-height:1.1}.wind-alert strong{display:block;font-size:11px}.wind-alert small{color:#c4d5e5;font-size:10px}@media(max-width:390px){.weather-now{gap:8px;padding:10px}.wx-icon{font-size:34px;min-width:38px}.wx-main{font-size:14px}.wind-alert{min-width:68px;padding:6px}}.wide{grid-column:1/-1}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.controls label{font-size:13px;color:#c5d8eb}select,input[type=range]{accent-color:#12c7ef}select{background:#172b41;color:white;border:1px solid #31516e;border-radius:9px;padding:9px}input[type=range]{flex:1;min-width:150px}.time{font-weight:800;color:var(--gold);min-width:145px}footer{color:#8095ac;text-align:center;font-size:11px;padding:22px 4px 10px}input[type=file]{display:none}@media(max-width:760px){.wrap{padding:11px}.metrics{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.panel{padding:11px}canvas{height:190px}.metric .v{font-size:22px}}
 
@@ -44,7 +44,7 @@
 
 .back-home{box-sizing:border-box;text-decoration:none;font-size:29px;font-weight:800;line-height:1;transition:background .15s,border-color .15s}
 .back-home:hover,.back-home:focus{background:linear-gradient(145deg,#185477,#142b42);border-color:#55dcff;color:#fff;outline:none}
-</style></head><body><div class="wrap">
+.graph-picker{position:relative;margin:12px 0}.graph-picker>button{width:100%;padding:13px;font-size:15px}.graph-menu{display:none;position:absolute;z-index:30;left:0;right:0;top:calc(100% + 8px);background:#13263c;border:1px solid #31516e;border-radius:14px;padding:8px;box-shadow:0 16px 40px #0008}.graph-menu.open{display:grid;gap:8px}.graph-menu button{text-align:left;padding:13px;font-size:15px}.extra-graph{display:none}.extra-graph.open{display:block}</style></head><body><div class="wrap">
 <header><div class="brand"><a class="logo back-home" href="./index.html" aria-label="Επιστροφή στην αρχική σελίδα χάρτη" title="Επιστροφή στην αρχική σελίδα">←</a><div><h1>MAGNESIA METEOGRAM</h1><div class="main-region" id="mainRegionName">Κωφοί Μαγνησίας</div><div class="sub">Model Tsiantos · WRF-ARW</div></div></div><div class="actions"><button id="summaryBtn">▦ Συνοπτική πρόγνωση</button><button id="regionsBtn">⌖ Περιοχές</button></div></header>
 <div class="regions-backdrop" id="regionsBackdrop" aria-hidden="true">
  <section class="regions-modal" role="dialog" aria-modal="true" aria-labelledby="regionsTitle">
@@ -71,7 +71,7 @@
  <div class="wind-alert" id="windAlert" style="display:none"><div class="sock">🚩</div><strong>Ισχυρός άνεμος</strong><small id="windAlertValue">— km/h</small></div>
 </section>
 <div class="controls"><span class="selected-place" id="selectedPlaceLabel"><span class="place-caption">ΠΕΡΙΟΧΗ ΠΡΟΓΝΩΣΗΣ</span><strong>Κωφοί Μαγνησίας</strong></span><label for="timeRange">Χρονική εξέλιξη:</label><input id="timeRange" type="range" min="0" max="47" value="0"><span class="time" id="timeLabel">—</span><button type="button" id="syncNowBtn" class="sync-now">⏱ Τώρα</button><span id="syncStatus" class="sync-status">Αυτόματος συγχρονισμός</span></div>
-<div class="grid"><section class="panel wide"><h2>Υετός & κατακόρυφη νέφωση</h2><p>Υετός (mm/h) · κατανομή νεφών καθ’ ύψος (km) · τύπος φαινομένων</p><canvas id="rainCloudChart" class="rain-cloud-chart"></canvas><div class="chart-legend"><span><i class="legend-rain"></i> Πιθανοί όμβροι (0.2 mm)</span><span><i class="legend-heavy-rain"></i> Έντονη βροχή (4.5 mm)</span><span><i class="legend-storm"></i> Καταιγίδα (&gt; 5.2 mm)</span><span><i class="legend-sleet"></i> Υγρό χιόνι / χιονόνερο</span><span><i class="legend-snow"></i> Χιόνι</span><span>🌫️ Ομίχλη</span><span><i class="legend-cloud"></i> Νέφη WRF (χαμηλά/μεσαία/υψηλά)</span><span class="cloud-source">Συνεχής απεικόνιση από τα 34 κατακόρυφα επίπεδα WRF · χρωματική αναγνώριση είδους υετού & ομίχλης</span></div></section><section class="panel wide"><h2>Θερμοκρασία & αίσθηση καιρού</h2><p>Θερμοκρασία 2 m (°C)</p><canvas id="tempChart"></canvas></section><section class="panel wide"><h2>Άνεμος στα 10 m</h2><p>Ταχύτητα (km/h) · κατεύθυνση ροής ανέμου με βελάκια (προς τα πού πνέει)</p><canvas id="windChart" style="height:230px"></canvas></section></div>
+<div class="grid"><section class="panel wide"><h2>Υετός & κατακόρυφη νέφωση</h2><p>Υετός (mm/h) · κατανομή νεφών καθ’ ύψος (km) · τύπος φαινομένων</p><canvas id="rainCloudChart" class="rain-cloud-chart"></canvas><div class="chart-legend"><span><i class="legend-rain"></i> Πιθανοί όμβροι (0.2 mm)</span><span><i class="legend-heavy-rain"></i> Έντονη βροχή (4.5 mm)</span><span><i class="legend-storm"></i> Καταιγίδα (&gt; 5.2 mm)</span><span><i class="legend-sleet"></i> Υγρό χιόνι / χιονόνερο</span><span><i class="legend-snow"></i> Χιόνι</span><span>🌫️ Ομίχλη</span><span><i class="legend-cloud"></i> Νέφη WRF (χαμηλά/μεσαία/υψηλά)</span><span class="cloud-source">Συνεχής απεικόνιση από τα 34 κατακόρυφα επίπεδα WRF · χρωματική αναγνώριση είδους υετού & ομίχλης</span></div></section><div class="graph-picker wide"><button id="graphPickerBtn" type="button">📊 Άλλα γραφήματα ▾</button><div class="graph-menu" id="graphMenu"><button type="button" data-graph="tempPanel">🌡️ Θερμοκρασία</button><button type="button" data-graph="windPanel">💨 Άνεμος</button><button type="button" data-graph="humidityPanel">💧 Υγρασία</button></div></div><section class="panel wide extra-graph" id="tempPanel"><h2>Θερμοκρασία & αίσθηση καιρού</h2><p>Θερμοκρασία 2 m (°C)</p><canvas id="tempChart"></canvas></section><section class="panel wide extra-graph" id="windPanel"><h2>Άνεμος στα 10 m</h2><p>Ταχύτητα (km/h) · κατεύθυνση ροής ανέμου με βελάκια (προς τα πού πνέει)</p><canvas id="windChart" style="height:230px"></canvas></section><section class="panel wide extra-graph" id="humidityPanel"><h2>Σχετική υγρασία</h2><p>Υγρασία 2 m (%)</p><canvas id="humidityChart"></canvas></section></div>
 <footer>MAGNESIA WRF · Πειραματική έκδοση · Οι διευθύνσεις ανέμου είναι μέση επικρατούσα διεύθυνση. Τα σύμβολα νύχτας αλλάζουν αυτόματα με την ώρα. Καταιγίδα και ομίχλη είναι εκτιμήσεις από τα πεδία WRF.</footer></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -151,12 +151,42 @@ function fromWRF(w,target){
   const mx=Math.max(0,...cloudProfile.flat());
   if(mx>0&&mx<=1.5)cloudProfile=cloudProfile.map(row=>row.map(v=>v*100));
  }
+ // All-domain CLDFRA profile for the selected grid cell (wrf_cloud_profile.js).
+ const cp=window.__WRF_CLOUD_CUBE__;
+ let domainCloudHeights=null;
+ if(cp&&cp.data&&cp.shape&&cp.shape[0]===w.times.length){
+  const [nt,nlev,nj,ni]=cp.shape;
+  if(best.j<nj&&best.i<ni){
+   cloudProfile=[];
+   for(let ti=0;ti<nt;ti++){
+    const row=[];
+    for(let lev=0;lev<nlev;lev++)row.push(cp.data[((ti*nlev+lev)*nj+best.j)*ni+best.i]);
+    cloudProfile.push(row);
+   }
+   if(Array.isArray(cp.level_height_agl_m))domainCloudHeights=cp.level_height_agl_m.map(x=>Number(x)/1000);
+  }
+ }
  // Total cloud cover scale guard.
  let cloudPct=cloud;
  if(cloudPct.length&&Math.max(...cloudPct.map(x=>Math.abs(Number(x)||0)))<=1.5)cloudPct=cloudPct.map(x=>(Number(x)||0)*100);
- const cloudHeights=Array.isArray(rawProfiles?.[0]?.height_agl_m)?rawProfiles[0].height_agl_m.map(x=>Number(x)/1000):null;
+ const cloudHeights=domainCloudHeights||(Array.isArray(rawProfiles?.[0]?.height_agl_m)?rawProfiles[0].height_agl_m.map(x=>Number(x)/1000):null);
  const rh=q.map((qv,i)=>{const tk=t[i]+273.15, e=qv*ps[i]/(0.622+0.378*qv), es=611.2*Math.exp(17.67*t[i]/(t[i]+243.5));return Math.max(0,Math.min(100,100*e/es))});
  return {location:target.name,requested_lat:target.lat,requested_lon:target.lon,latitude:w.lats[best.j][best.i],longitude:w.lons[best.j][best.i],grid_j:best.j,grid_i:best.i,times:w.times,temp_c:t,wind_ms:u.map((x,i)=>Math.hypot(x,v[i])),wind_dir_deg:u.map((x,i)=>(Math.atan2(-x,-v[i])*180/Math.PI+360)%360),rain_mm:rain.map(x=>Math.max(0,Number(x)||0)),cloud_pct:cloudPct,cloud_profile:cloudProfile,cloud_heights_km:cloudHeights,raw_profiles:rawProfiles,profile_location:w.meta?.profile_location||null,psfc_hpa:ps.map(x=>x/100),rh_pct:rh};
+}
+
+async function initCloudProfileDomain(){
+ try{
+  const cp=window.WRF_CLOUD_PROFILE;
+  if(cp?.cloud_fraction_pct_gzip_base64&&cp.meta?.shape){
+   const bin=atob(cp.cloud_fraction_pct_gzip_base64);
+   const bytes=new Uint8Array(bin.length);
+   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+   const buf=await new Response(stream).arrayBuffer();
+   window.__WRF_CLOUD_CUBE__={data:new Uint8Array(buf),shape:cp.meta.shape,level_height_agl_m:cp.level_height_agl_m};
+  }
+ }catch(e){console.warn('wrf_cloud_profile.js decode failed, fallback to single-cell profile',e);}
+ loadEmbeddedWRF();
 }
 function loadEmbeddedWRF(){
  try{
@@ -243,10 +273,25 @@ function showerCloudDropSvg(size=44,isNightMode=false){
   <path d="M32 40C32 40 28 45.8 28 48.8a4 4 0 0 0 8 0C36 45.8 32 40 32 40Z" fill="#38bdf8"/>
  </svg>`;
 }
+
+function moonSmallCloudSvg(size=44){
+ return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;display:inline-block">
+  <path d="M42 8a20 20 0 1 0 14 27A16 16 0 0 1 42 8Z" fill="#facc15"/>
+  <path d="M22 52h27a8 8 0 0 0 .8-15.9A11 11 0 0 0 28.5 33 8 8 0 0 0 22 52Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+ </svg>`;
+}
+function sunSmallCloudSvg(size=44){
+ return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;display:inline-block">
+  <circle cx="25" cy="24" r="12" fill="#facc15"/>
+  <path d="M24 54h27a8 8 0 0 0 .8-15.9A11 11 0 0 0 30.5 35 8 8 0 0 0 24 54Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+ </svg>`;
+}
 function renderCustomWxIcon(iconCode,isNightMode=false,size=44){
  if(iconCode==='SLEET')return sleetSvg(size,isNightMode);
  if(iconCode==='SHOWER_SUN_DROP')return showerSunDropSvg(size,isNightMode);
  if(iconCode==='SHOWER_CLOUD_DROP')return showerCloudDropSvg(size,isNightMode);
+ if(iconCode==='MOON_SMALL_CLOUD')return moonSmallCloudSvg(size);
+ if(iconCode==='SUN_SMALL_CLOUD')return sunSmallCloudSvg(size);
  return null;
 }
 function renderWxVisual(targetEl,iconCode,isNightMode=false,size=44){
@@ -584,8 +629,8 @@ function current(){
   else if(isFogCondition(i)){icon='🌫️';label='Ομίχλη (νέφωση ~400 m)'}
   else if(cloud>=85){icon='☁️';label='Νεφελώδης'}
   else if(cloud>=70){icon=nightNow?'☁️':'⛅';label=nightNow?'Αρκετές νεφώσεις':'Ήλιος με νεφώσεις'}
-  else if(cloud>=35){icon=nightNow?'🌙':'🌤️';label=nightNow?'Λίγα σύννεφα (ξαστεριά)':'Ήλιος με λίγα νέφη'}
-  else if(cloud>=15){icon=nightNow?'🌙':'🌥️';label=nightNow?'Αραιά νέφη (ξαστεριά)':'Λίγες νεφώσεις'}
+  else if(cloud>=35){icon=nightNow?'MOON_SMALL_CLOUD':'SUN_SMALL_CLOUD';label=nightNow?'Λίγα σύννεφα (ξαστεριά)':'Ήλιος με λίγα νέφη'}
+  else if(cloud>=15){icon=nightNow?'MOON_SMALL_CLOUD':'SUN_SMALL_CLOUD';label=nightNow?'Αραιά νέφη (ξαστεριά)':'Λίγες νεφώσεις'}
  }
  renderWxVisual($('wxIcon'),icon,isNight(i),46);$('wxText').textContent=label;
  const bft=beaufort(wind),dir=windCompass(Number(data.wind_dir_deg[i]||0));
@@ -625,7 +670,7 @@ function drawWindChart(id,speeds,dirsDeg){
  speeds.forEach((v,i)=>i?ctx.lineTo(x(i),y(+v)):ctx.moveTo(x(i),y(+v)));
  ctx.strokeStyle='#42d9ff';ctx.lineWidth=2.5;ctx.stroke();
  ctx.lineTo(x(n-1),p.t+ph);ctx.lineTo(x(0),p.t+ph);ctx.closePath();
- ctx.fillStyle='#42d9ff22';ctx.fill();
+ const wf=ctx.createLinearGradient(0,p.t,0,p.t+ph);wf.addColorStop(0,'rgba(66,217,255,.38)');wf.addColorStop(1,'rgba(66,217,255,.03)');ctx.fillStyle=wf;ctx.fill();
 
  const arrowEvery=Math.max(1,Math.ceil(n/24));
  for(let i=0;i<n;i+=arrowEvery){
@@ -808,7 +853,7 @@ function drawRainCloud(){
  const step=Math.max(1,Math.ceil(n/8));
  for(let i=0;i<n;i+=step)ctx.fillText(parseWRFTime(data.times[i]).toLocaleTimeString('el-GR',{timeZone:ATHENS_TZ,hour:'2-digit',hourCycle:'h23'}),x(i),h-7);
 }
-function render(){if(!data)return;computeSnowPhysics(data);current();draw('tempChart',data.temp_c,'#ffd34e');drawWindChart('windChart',data.wind_ms.map(x=>x*3.6),data.wind_dir_deg);drawRainCloud()}
+function render(){if(!data)return;computeSnowPhysics(data);current();draw('tempChart',data.temp_c,'#ffd34e');drawWindChart('windChart',data.wind_ms.map(x=>x*3.6),data.wind_dir_deg);draw('humidityChart',data.rh_pct,'#38bdf8',{min:0,max:100});drawRainCloud()}
 function valid(o){let keys=['times','temp_c','wind_ms','wind_dir_deg','rain_mm','cloud_pct','psfc_hpa'];for(let k of keys)if(!Array.isArray(o[k]))throw Error('Λείπει το πεδίο '+k);let n=o.times.length;if(!n||keys.some(k=>o[k].length!==n))throw Error('Οι χρονοσειρές πρέπει να έχουν ίδιο πλήθος τιμών.');if(!Array.isArray(o.rh_pct))o.rh_pct=Array(n).fill(70);if(Array.isArray(o.rain_mm))o.rain_mm=o.rain_mm.map(v=>Math.max(0,Number(v)||0));return o}
 window.addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT'&&e.target.src&&e.target.src.includes('wrf_data.js'))$('statusText').innerHTML='<strong>Αποτυχία φόρτωσης wrf_data.js</strong> · Τοποθετήστε το αρχείο στον ίδιο φάκελο με το HTML.';});
 
@@ -836,8 +881,8 @@ function wxAt(i){
  else if(isFogCondition(i)){icon='🌫️';label='Ομίχλη'}
  else if(c>=85){icon='☁️';label='Συννεφιά'}
  else if(c>=70){icon=night?'☁️':'⛅';label=night?'Αρκετές νεφώσεις':'Ήλιος με νεφώσεις'}
- else if(c>=35){icon=night?'🌙':'🌤️';label=night?'Λίγα σύννεφα (ξαστεριά)':'Ήλιος με λίγα νέφη'}
- else if(c>=15){icon=night?'🌙':'🌥️';label=night?'Αραιά νέφη (ξαστεριά)':'Λίγες νεφώσεις'}
+ else if(c>=35){icon=night?'MOON_SMALL_CLOUD':'SUN_SMALL_CLOUD';label=night?'Λίγα σύννεφα (ξαστεριά)':'Ήλιος με λίγα νέφη'}
+ else if(c>=15){icon=night?'MOON_SMALL_CLOUD':'SUN_SMALL_CLOUD';label=night?'Αραιά νέφη (ξαστεριά)':'Λίγες νεφώσεις'}
  else {icon=night?'🌙':'☀️';label=night?'Ξαστεριά':'Αίθριος'}
  return {icon,label,night,wind:w};
 }
@@ -1108,5 +1153,7 @@ function closeRegions(){$('regionsBackdrop').classList.remove('open');$('regions
 $('timeRange').addEventListener('input',()=>{autoFollowNow=false;$('syncStatus').textContent='Χειροκίνητη επιλογή ώρας';render()});
 $('syncNowBtn').addEventListener('click',()=>{autoFollowNow=true;syncSliderToNow()});
 setInterval(()=>{if(autoFollowNow&&data)syncSliderToNow()},60000);
-$('summaryBtn').addEventListener('click',openSummary);$('regionsBtn').addEventListener('click',openRegions);$('regionsClose').addEventListener('click',closeRegions);$('regionsBackdrop').addEventListener('click',e=>{if(e.target===$('regionsBackdrop'))closeRegions()});$('summaryClose').addEventListener('click',closeSummary);$('summaryBackdrop').addEventListener('click',e=>{if(e.target===$('summaryBackdrop'))closeSummary()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSummary();closeRegions()}});window.addEventListener('resize',()=>{if(data)render()});loadEmbeddedWRF();
+$('summaryBtn').addEventListener('click',openSummary);$('regionsBtn').addEventListener('click',openRegions);$('regionsClose').addEventListener('click',closeRegions);$('regionsBackdrop').addEventListener('click',e=>{if(e.target===$('regionsBackdrop'))closeRegions()});$('summaryClose').addEventListener('click',closeSummary);$('summaryBackdrop').addEventListener('click',e=>{if(e.target===$('summaryBackdrop'))closeSummary()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSummary();closeRegions()}});window.addEventListener('resize',()=>{if(data)render()});$('graphPickerBtn').addEventListener('click',()=>$('graphMenu').classList.toggle('open'));
+document.querySelectorAll('[data-graph]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.extra-graph').forEach(p=>p.classList.toggle('open',p.id===btn.dataset.graph));$('graphMenu').classList.remove('open');$('graphPickerBtn').textContent=btn.textContent+' ▾';render();document.getElementById(btn.dataset.graph).scrollIntoView({behavior:'smooth',block:'start'});}));
+initCloudProfileDomain();
 </script></body></html>
