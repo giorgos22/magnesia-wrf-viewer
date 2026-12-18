@@ -406,6 +406,10 @@ html, body, #map {
 
 .wrf-smooth-canvas { position: absolute; left: 0; top: 0; z-index: 650; pointer-events: none; mix-blend-mode: normal; }
 .wind-particles-canvas { position:absolute !important; left:0 !important; top:0 !important; z-index:850 !important; pointer-events:none !important; display:block; }
+.fog-symbols-canvas { position:absolute; left:0; top:0; z-index:860; pointer-events:none; display:block; }
+.legend-info-btn{float:right;width:22px;height:22px;border-radius:50%;border:1px solid rgba(148,163,184,.6);background:rgba(15,42,68,.9);color:#fff;font-weight:900;cursor:pointer;line-height:1}.legend-info-btn:hover{background:#1d4e6e}.legend-fog-note { display:none; margin-top:6px; padding-top:6px; border-top:1px solid rgba(148,163,184,.35); color:#e2e8f0; font-size:10.5px; line-height:1.45; }
+.legend-fog-note .fog-glyph { display:inline-block; vertical-align:-2px; margin-right:5px; color:#fff; font-weight:900; letter-spacing:-1px; text-shadow:0 1px 3px #000; }
+.legend-fog-note .fog-glyph.faint { opacity:.45; }
 .leaflet-control-attribution { font-size: 9px !important; background: rgba(11,20,34,0.7) !important; color: #94a3b8 !important; }
 .station-label {
   background: rgba(10, 18, 29, 0.85); border: 1px solid #49617d; color: #fff;
@@ -828,9 +832,10 @@ body.drawer-menu-open .drawer-toggle-btn.open {
 </div>
 
 <div class="legend">
-  <div class="legend-title" id="legendTitle">Θερμοκρασία 2 m (°C)</div>
+  <button class="legend-info-btn" id="legendInfoBtn" title="Τι δείχνει ο χάρτης" aria-label="Πληροφορίες">i</button><div class="legend-title" id="legendTitle">Θερμοκρασία 2 m (°C)</div>
   <div class="scale" id="legendScale"></div>
   <div class="scale-labels" id="legendLabels"><span>≤0</span><span>10</span><span>20</span><span>30</span><span>35+</span></div>
+  <div class="legend-fog-note" id="legendFogNote"><b>Τι βλέπεις:</b> πόσο θερμότερος είναι ο αέρας στα 925 hPa (περίπου 750 m) από την επιφάνεια στα 2 m.<br><br><b>Θετικές τιμές (+):</b> ψυχρός αέρας παγιδευμένος χαμηλά, αναστροφή. Πιθανή ομίχλη, παγετός σε κάμπους και λακκούβες, ρύποι κοντά στο έδαφος.<br><b>Αρνητικές τιμές (−):</b> κανονική κατάσταση, η θερμοκρασία πέφτει με το ύψος, ο αέρας αναμειγνύεται.<br><br><span class="fog-glyph">≡</span>Ομίχλη: υγρασία ≥95%, θερμοκρασία κοντά στο σημείο δρόσου, ασθενής άνεμος και αναστροφή.<br><span class="fog-glyph faint">≡</span>Πιθανή ομίχλη: υγρασία 90–95% με ίδιες συνθήκες.<br><br><b>Τι προσφέρει:</b> βλέπεις πού θα κρυώσει περισσότερο τη νύχτα, πού μπορεί να πιάσει ομίχλη ή πάχνη το πρωί και πού ο ψυχρός αέρας μένει παγιδευμένος.</div>
 </div>
 
 <button id="drawerToggle" class="drawer-toggle-btn" type="button" title="Επιλογή Παραμέτρων">
@@ -871,8 +876,8 @@ body.drawer-menu-open .drawer-toggle-btn.open {
   <div id="rainPeriodWrap" class="option-item" style="display:none;cursor:default;align-items:center;flex-wrap:wrap">
     <span style="min-width:100%">Χρονικό διάστημα συσσώρευσης</span>
     <select id="rainPeriod" style="width:100%;margin-top:5px;padding:8px;background:#18273a;color:#fff;border:1px solid #3c5472;border-radius:6px">
-      <option value="6">Τελευταίες 6 ώρες</option><option value="12">Τελευταίες 12 ώρες</option>
-      <option value="24" selected>Τελευταίες 24 ώρες</option><option value="48">Τελευταίες 48 ώρες</option>
+      <option value="0" selected>Από αρχή run έως επιλεγμένη ώρα</option><option value="6">Τελευταίες 6 ώρες</option><option value="12">Τελευταίες 12 ώρες</option>
+      <option value="24">Τελευταίες 24 ώρες</option><option value="48">Τελευταίες 48 ώρες</option>
     </select>
   </div>
   <label class="option-item"><input type="radio" name="wrfField" value="wind"><span class="menu-icon">≋</span><span>Άνεμος 10m + σωματίδια</span></label>
@@ -1276,7 +1281,7 @@ function getAccumulatedRain(data, index, hours) {
   const source = data?.RAIN_HOURLY || data?.RAIN;
   if (!Array.isArray(source) || !Array.isArray(source[index])) return null;
   const rows = source[index].length, cols = source[index][0]?.length || 0;
-  const start = Math.max(1, index - hours + 1);
+  const start = hours > 0 ? Math.max(1, index - hours + 1) : 1;
   const result = Array.from({length: rows}, () => Array(cols).fill(0));
   for (let t = start; t <= index; t++) {
     const frame = source[t];
@@ -1386,7 +1391,7 @@ class SmoothWRFOverlay {
 
   draw() {
     if (!this.visible || !this.data) return;
-    const rainHours = Number($('rainPeriod')?.value || 24);
+    const rainHours = Number($('rainPeriod')?.value ?? 24);
     const field = this.type === 'temp' ? this.data.T2
       : this.type === 'rain' ? (this.data.RAIN_HOURLY || this.data.RAIN)
       : this.type === 'cloud' ? this.data.CLOUD
@@ -1639,6 +1644,120 @@ class WindParticleLayer {
 }
 const windParticles=new WindParticleLayer(map);
 
+/* ===== FOG SYMBOLS ON INVERSION MAP =====
+   Strong fog: RH>=95%, T-Td<=1C, wind<=15 km/h, inversion>0.
+   Possible fog: RH 90-<95%, T-Td<=2C, same wind/inversion limits. */
+class FogSymbolLayer {
+  constructor(map) {
+    this.map = map; this.points = []; this.active = false;
+    this.canvas = L.DomUtil.create('canvas', 'fog-symbols-canvas', map.getContainer());
+    this.ctx = this.canvas.getContext('2d');
+    map.on('moveend zoomend resize', () => this.draw());
+  }
+  clear() {
+    this.active = false; this.points = [];
+    if (this.ctx) this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    const note = $('legendFogNote'); if (note) note.style.display = 'none'; const ib=$('legendInfoBtn'); if(ib) ib.style.display='none';
+  }
+  setData(D, index, inversionGrid) {
+    const t2 = D?.T2?.[index];
+    const rhField = (D?.RH2 || D?.rh2 || D?.RH)?.[index];
+    const q2Field = D?.Q2?.[index], psfcField = D?.PSFC?.[index];
+    const uField = D?.U10?.[index], vField = D?.V10?.[index];
+    this.points = [];
+    let strong = 0, possible = 0, checked = 0;
+    const rows = Math.min(inversionGrid?.length || 0, D?.lats?.length || 0, D?.lons?.length || 0);
+    for (let i = 0; i < rows; i++) {
+      const cols = Math.min(inversionGrid[i]?.length || 0, D.lats[i]?.length || 0, D.lons[i]?.length || 0);
+      for (let j = 0; j < cols; j++) {
+        const inversion = Number(inversionGrid[i][j]);
+        const temp = Number(t2?.[i]?.[j]);
+        const u = Number(uField?.[i]?.[j]), v = Number(vField?.[i]?.[j]);
+        if (!Number.isFinite(inversion) || inversion <= 0 || !Number.isFinite(temp) ||
+            !Number.isFinite(u) || !Number.isFinite(v)) continue;
+        const windKmh = Math.hypot(u, v) * 3.6;
+        if (windKmh > 15 + 1e-6) continue;
+        // Dew point from Q2/PSFC when available (same formula as point panel).
+        let td = null;
+        const q2 = Number(q2Field?.[i]?.[j]);
+        let psfc = Number(psfcField?.[i]?.[j]);
+        if (Number.isFinite(q2) && q2 > 0 && Number.isFinite(psfc) && psfc > 0) {
+          if (psfc < 2000) psfc *= 100;
+          const vaporPressure = (q2 * psfc) / (0.622 + q2);
+          if (Number.isFinite(vaporPressure) && vaporPressure > 0) {
+            const lnRatio = Math.log(vaporPressure / 611.2);
+            const value = (243.5 * lnRatio) / (17.67 - lnRatio);
+            if (Number.isFinite(value)) td = value;
+          }
+        }
+        let rh = Number(rhField?.[i]?.[j]);
+        if (Number.isFinite(rh) && rh > 0 && rh <= 1.5) rh *= 100;
+        if (!Number.isFinite(rh) || rh <= 0) {
+          rh = td === null ? NaN
+            : 100 * Math.exp((17.67 * td) / (243.5 + td) - (17.67 * temp) / (243.5 + temp));
+        }
+        if (td === null && Number.isFinite(rh) && rh > 0) {
+          const clamped = Math.max(0.1, Math.min(100, rh));
+          const gamma = Math.log(clamped / 100) + (17.67 * temp) / (243.5 + temp);
+          const value = (243.5 * gamma) / (17.67 - gamma);
+          if (Number.isFinite(value)) td = value;
+        }
+        if (!Number.isFinite(rh) || td === null) continue;
+        checked++;
+        const spread = temp - td;
+        let kind = null;
+        if (rh >= 95 && spread <= 1) kind = 'strong';
+        else if (rh >= 90 && rh < 95 && spread <= 2) kind = 'possible';
+        if (!kind) continue;
+        const lat = Number(D.lats[i][j]), lon = Number(D.lons[i][j]);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+        if (kind === 'strong') strong++; else possible++;
+        this.points.push({ i, j, lat, lon, kind });
+      }
+    }
+    this.active = true;
+    const note = $('legendFogNote'); if (note) note.style.display = 'none'; const ib=$('legendInfoBtn'); if(ib) ib.style.display='block';
+    this.draw();
+    return { strong, possible, checked };
+  }
+  draw() {
+    const size = this.map.getSize();
+    this.canvas.width = Math.max(1, size.x); this.canvas.height = Math.max(1, size.y);
+    this.canvas.style.width = size.x + 'px'; this.canvas.style.height = size.y + 'px';
+    this.ctx.clearRect(0, 0, size.x, size.y);
+    if (!this.active || !this.points.length) return;
+    const placed = [];
+    this.ctx.save();
+    this.ctx.lineCap = 'round';
+    // Strong fog first; pixel spacing thins symbols without hiding isolated cells.
+    const ordered = [...this.points].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'strong' ? -1 : 1));
+    for (const pt of ordered) {
+      const p = this.map.latLngToContainerPoint([pt.lat, pt.lon]);
+      const x = p.x, y = p.y + 14; // below the inversion value label
+      if (x < 16 || y < 16 || x > size.x - 16 || y > size.y - 16) continue;
+      if (placed.some(q => Math.abs(q.x - x) < 34 && Math.abs(q.y - y) < 24)) continue;
+      placed.push({ x, y });
+      const strong = pt.kind === 'strong';
+      const half = strong ? 9 : 7;
+      this.ctx.globalAlpha = strong ? 0.96 : 0.45;
+      for (const dy of [-4, 0, 4]) {
+        this.ctx.beginPath();
+        this.ctx.moveTo(x - half, y + dy); this.ctx.lineTo(x + half, y + dy);
+        this.ctx.lineWidth = strong ? 3.4 : 2.8;
+        this.ctx.strokeStyle = 'rgba(8,18,32,0.9)'; this.ctx.stroke();
+        this.ctx.beginPath();
+        this.ctx.moveTo(x - half, y + dy); this.ctx.lineTo(x + half, y + dy);
+        this.ctx.lineWidth = strong ? 1.9 : 1.5;
+        this.ctx.strokeStyle = '#ffffff'; this.ctx.stroke();
+      }
+    }
+    this.ctx.restore();
+    this.ctx.globalAlpha = 1;
+  }
+}
+const fogSymbols = new FogSymbolLayer(map);
+
+
 wrfOverlay = new SmoothWRFOverlay(map);
 const upperTempOverlay = new SmoothWRFOverlay(map);
 upperTempOverlay.canvas.style.zIndex = '651';
@@ -1662,6 +1781,7 @@ function renderMagnesiaComposite(index) {
     wrfOverlay.setVisible(false); cloudOverlay.setVisible(false); return;
   }
   upperTempOverlay.setVisible(false);
+  fogSymbols.clear();
   cloudOverlay.setData(D, 'cloud', index); cloudOverlay.setVisible(true);
   wrfOverlay.setData(D, 'rain', index); wrfOverlay.setVisible(true);
   windParticles.setData(D, index, false);
@@ -1715,6 +1835,7 @@ function setMagnesiaMode(active, restoreField = true) {
 function updateLegend(type) {
   const cloudLegend = $('cloudLegend');
   if (cloudLegend) cloudLegend.remove();
+  const fogNote = $('legendFogNote'); if (fogNote) fogNote.style.display = 'none'; const ib2=$('legendInfoBtn'); if(ib2) ib2.style.display='none';
   if (type === 'temp') {
     $('legendTitle').textContent = 'Θερμοκρασία 2 m (°C)';
     $('legendScale').style.background = 'linear-gradient(90deg,#313695,#3250be,#1e90ff,#00bed2,#50c878,#ffe600,#ffa500,#ff4b00,#dc143c,#800000)';
@@ -1724,8 +1845,8 @@ function updateLegend(type) {
     $('legendScale').style.background = 'linear-gradient(90deg,#dbeafe,#93c5fd,#38bdf8,#22c55e,#eab308,#f97316,#dc2626)';
     $('legendLabels').innerHTML = '<span>0.1</span><span>1</span><span>5</span><span>10</span><span>20+</span>';
   } else if (type === 'rain_total') {
-    const hours = Number($('rainPeriod')?.value || 24);
-    $('legendTitle').textContent = `Συνολικός υετός ${hours} ωρών (mm)`;
+    const hours = Number($('rainPeriod')?.value ?? 24);
+    $('legendTitle').textContent = hours > 0 ? `Συνολικός υετός τελευταίων ${hours} ωρών (mm)` : 'Συνολικός υετός από αρχή run έως επιλεγμένη ώρα (mm)';
     $('legendScale').style.background = 'linear-gradient(90deg,#dbeafe,#93c5fd,#38bdf8,#22c55e,#eab308,#f97316,#dc2626)';
     $('legendLabels').innerHTML = '<span>0.03</span><span>1</span><span>5</span><span>10</span><span>20+</span>';
   } else if (type === 'snow') {
@@ -1927,6 +2048,7 @@ function renderData(index) {
   if (!Array.isArray(D.times) || !D.times.length) return;
   index = Math.max(0, Math.min(D.times.length - 1, index));
   const selectedField = getSelectedField();
+  if (selectedField !== 'inversion_925' || magnesiaModeActive) fogSymbols.clear();
   if (selectedField === 'vertical_velocity_700') {
     const vertical = window.WRF_VERTICAL_VELOCITY_700;
     const recordIndex = getVerticalVelocityRecordIndex(index, D.times);
@@ -1978,11 +2100,16 @@ function renderData(index) {
       }));
       wrfOverlay.setData({lats:D.lats,lons:D.lons,CUSTOM_FIELD:[grid]},'inversion_925',0);
       wrfOverlay.setVisible(true);
+      const fog = fogSymbols.setData(D, index, grid);
+      const cl=$('cloudLegend'); if(cl) cl.remove();
       $('legendTitle').textContent = 'Αναστροφή θερμοκρασίας 925 hPa − 2m (°C)';
       $('legendScale').style.background = 'linear-gradient(90deg,#1e40af,#2563eb,#38bdf8,#a5f3fc,#f1f5f9,#fef08a,#fdba74,#f97316,#dc2626,#7e22ce)';
       $('legendLabels').innerHTML = '<span>−8</span><span>−5</span><span>−3</span><span>−1</span><span>0</span><span>+2</span><span>+4</span><span>+6</span><span>+9</span>';
-      status('Αναστροφή θερμοκρασίας: θετικές τιμές = θερμότερα στα 925 hPa από 2m, πιθανή αναστροφή/ψυχρή λίμνη. Αρνητικές = κανονική πτώση με ύψος.');
+      status(fog.checked
+        ? `Αναστροφή + ομίχλη: ${fog.strong} σημεία πλέγματος με ομίχλη, ${fog.possible} με πιθανή ομίχλη (RH, T−Td, άνεμος ≤15 km/h, αναστροφή >0).`
+        : 'Αναστροφή θερμοκρασίας: δεν βρέθηκαν RH/Q2 για σύμβολα ομίχλης σε αυτό το βήμα.');
     } catch(error) {
+      fogSymbols.clear();
       wrfOverlay.setVisible(false);
       status(`Σφάλμα χάρτη αναστροφής: ${error.message}`);
     }
@@ -2233,7 +2360,7 @@ function syncQuickButtons() {
   const selected = document.querySelector('input[name="wrfField"]:checked')?.value;
   document.querySelectorAll('[data-quick-field]').forEach(btn => btn.classList.toggle('active', !magnesiaModeActive && btn.dataset.quickField === selected));
   const rainLabel = $('quickRainPeriodLabel');
-  if (rainLabel) rainLabel.textContent = `${$('rainPeriod')?.value || 24}ωρο`;
+  if (rainLabel) rainLabel.textContent = Number($('rainPeriod')?.value) > 0 ? `${$('rainPeriod').value}ωρο` : 'Σύνολο';
 }
 $('rainPeriod').addEventListener('change', syncQuickButtons);
 document.querySelectorAll('input[name="wrfField"]').forEach(radio => radio.addEventListener('change', syncQuickButtons));
@@ -2463,7 +2590,7 @@ $('satelliteToggle').addEventListener('change', e => {
   else setBaseMap('topo');
 });
 $('geoReferenceToggle').addEventListener('change', e => e.target.checked ? geoReference.addTo(map) : map.removeLayer(geoReference));
-$('wrfToggle').addEventListener('change', e => { wrfOverlay.setVisible(e.target.checked); if (!e.target.checked) windParticles.setData(getWRFData(), Number($('timeSlider').value), false); else if (getSelectedField() === 'wind') windParticles.setData(getWRFData(), Number($('timeSlider').value), true); });
+$('wrfToggle').addEventListener('change', e => { wrfOverlay.setVisible(e.target.checked); if (!e.target.checked) fogSymbols.clear(); else if (getSelectedField() === 'inversion_925' && !magnesiaModeActive) renderData(Number($('timeSlider').value) || 0); if (!e.target.checked) windParticles.setData(getWRFData(), Number($('timeSlider').value), false); else if (getSelectedField() === 'wind') windParticles.setData(getWRFData(), Number($('timeSlider').value), true); });
 
 let timePlaybackTimer = null;
 function updatePlayButton() {
@@ -2575,10 +2702,10 @@ function getHoverReadout(point) {
   } else if (field === 'rain') {
     label = 'Υετός ανά ώρα'; value = valueAtGrid(D.RAIN_HOURLY || D.RAIN, index, point); unit = 'mm/h'; digits = 2;
   } else if (field === 'rain_total') {
-    label = `Συνολικός υετός ${Number($('rainPeriod')?.value || 24)} ωρών`;
+    label = `Συνολικός υετός ${Number($('rainPeriod')?.value ?? 24)} ωρών`;
     const source = D.RAIN_HOURLY || D.RAIN;
-    const hours = Number($('rainPeriod')?.value || 24);
-    const start = Math.max(1, index - hours + 1);
+    const hours = Number($('rainPeriod')?.value ?? 24);
+    const start = hours > 0 ? Math.max(1, index - hours + 1) : 1;
     value = 0;
     for (let t = start; t <= index; t++) {
       const n = Number(source?.[t]?.[point.i]?.[point.j]);
@@ -2690,7 +2817,7 @@ function updateGridPanel() {
   const temp = valueAtGrid(D?.T2, index, activeGridPoint);
   updateGridDewpoint(D || {}, index);
   const selectedField = getSelectedField();
-  const rainHours = Number($('rainPeriod')?.value || 24);
+  const rainHours = Number($('rainPeriod')?.value ?? 24);
   let rain = valueAtGrid(D?.RAIN_HOURLY || D?.RAIN, index, activeGridPoint);
   if (selectedField === 'rain_total') {
     const accumulated = getAccumulatedRain(D, index, rainHours);
@@ -2828,5 +2955,5 @@ map.on('move zoom', () => { gridHoverTip.style.display = 'none'; });
 terrainOverlay.on('error', () => status('Δεν βρέθηκε το MAGNESIA_TERRAIN_SHADED.png δίπλα στο HTML.'));
 loadData();
 </script>
-</body>
+<script>document.getElementById('legendInfoBtn')?.addEventListener('click',()=>{const n=document.getElementById('legendFogNote');if(n)n.style.display=n.style.display==='block'?'none':'block';});</script></body>
 </html>
