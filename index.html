@@ -835,7 +835,7 @@ body.drawer-menu-open .drawer-toggle-btn.open {
   <button class="legend-info-btn" id="legendInfoBtn" title="Τι δείχνει ο χάρτης" aria-label="Πληροφορίες">i</button><div class="legend-title" id="legendTitle">Θερμοκρασία 2 m (°C)</div>
   <div class="scale" id="legendScale"></div>
   <div class="scale-labels" id="legendLabels"><span>≤0</span><span>10</span><span>20</span><span>30</span><span>35+</span></div>
-  <div class="legend-fog-note" id="legendFogNote"><b>Τι βλέπεις:</b> πόσο θερμότερος είναι ο αέρας στα 925 hPa (περίπου 750 m) από την επιφάνεια στα 2 m.<br><br><b>Θετικές τιμές (+):</b> ψυχρός αέρας παγιδευμένος χαμηλά, αναστροφή. Πιθανή ομίχλη, παγετός σε κάμπους και λακκούβες, ρύποι κοντά στο έδαφος.<br><b>Αρνητικές τιμές (−):</b> κανονική κατάσταση, η θερμοκρασία πέφτει με το ύψος, ο αέρας αναμειγνύεται.<br><br><span class="fog-glyph">≡</span>Ομίχλη: υγρασία ≥95%, θερμοκρασία κοντά στο σημείο δρόσου, ασθενής άνεμος και αναστροφή.<br><span class="fog-glyph faint">≡</span>Πιθανή ομίχλη: υγρασία 90–95% με ίδιες συνθήκες.<br><br><b>Τι προσφέρει:</b> βλέπεις πού θα κρυώσει περισσότερο τη νύχτα, πού μπορεί να πιάσει ομίχλη ή πάχνη το πρωί και πού ο ψυχρός αέρας μένει παγιδευμένος.</div>
+  <div class="legend-fog-note" id="legendFogNote"><b>Τι βλέπεις:</b> πόσο θερμότερος είναι ο αέρας στα 925 hPa (περίπου 750 m) από την επιφάνεια στα 2 m.<br><br><b>Θετικές τιμές (+):</b> ψυχρός αέρας παγιδευμένος χαμηλά, αναστροφή. Πιθανή ομίχλη, παγετός σε κάμπους και λακκούβες, ρύποι κοντά στο έδαφος.<br><b>Αρνητικές τιμές (−):</b> κανονική κατάσταση, η θερμοκρασία πέφτει με το ύψος, ο αέρας αναμειγνύεται.<br><br><span class="fog-glyph">≡</span>Ομίχλη: υγρασία ≥95%, θερμοκρασία κοντά στο σημείο δρόσου, με αναστροφή ή χαμηλή νέφωση στα βουνά/ψυχρό μέτωπο πάνω από ζεστή επιφάνεια.<br><span class="fog-glyph faint">≡</span>Πιθανή ομίχλη: υγρασία 90–95% με ίδιες συνθήκες.<br><br><b>Τι προσφέρει:</b> βλέπεις πού θα κρυώσει περισσότερο τη νύχτα, πού μπορεί να πιάσει ομίχλη ή πάχνη το πρωί και πού ο ψυχρός αέρας μένει παγιδευμένος.</div>
 </div>
 
 <button id="drawerToggle" class="drawer-toggle-btn" type="button" title="Επιλογή Παραμέτρων">
@@ -890,6 +890,7 @@ body.drawer-menu-open .drawer-toggle-btn.open {
   <details class="menu-sub">
     <summary>🔬 Εξειδικευμένες παράμετροι <span class="menu-sub-arrow">▾</span></summary>
   <label class="option-item"><input type="radio" name="wrfField" value="inversion_925"><span class="menu-icon">⇅</span><span>Αναστροφή θερμοκρασίας (925 hPa − 2m)</span></label>
+  <label class="option-item"><input type="radio" name="wrfField" value="fog_map"><span class="menu-icon">≡</span><span>Ομίχλη</span></label>
   <label class="option-item"><input type="radio" name="wrfField" value="vertical_velocity_700"><span class="menu-icon">↕</span><span>Κατακόρυφη ταχύτητα 700 hPa (m/s)</span></label>
   </details>
 
@@ -979,6 +980,7 @@ map.getPane('cop90TerrainPane').style.pointerEvents = 'none';
 const cop90Bounds = [[38.45, 21.20], [40.70, 24.65]];
 const MAGNESIA_BOUNDS = L.latLngBounds([[38.72, 22.18], [39.78, 23.62]]);
 const DEFAULT_VIEW = { center: [39.20, 22.80], zoom: 9.5 };
+const REGIONAL_BOUNDS = L.latLngBounds([[38.15, 21.65], [40.15, 24.25]]); // Θεσσαλία–Εύβοια–Σποράδες
 const terrainOverlay = L.imageOverlay('./MAGNESIA_TERRAIN_SHADED.png', cop90Bounds, {
   pane: 'cop90TerrainPane',
   opacity: 0.46,
@@ -989,8 +991,9 @@ const terrainOverlay = L.imageOverlay('./MAGNESIA_TERRAIN_SHADED.png', cop90Boun
 map.createPane('geoReferencePane');
 map.getPane('geoReferencePane').style.zIndex = 690;
 map.getPane('geoReferencePane').style.pointerEvents = 'none';
+map.getPane('geoReferencePane').style.filter = 'contrast(1.35) saturate(1.2) drop-shadow(0 1px 1px rgba(0,0,0,.75))';
 const geoReference = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-  pane: 'geoReferencePane', maxZoom: 19, opacity: 0.95,
+  pane: 'geoReferencePane', maxZoom: 19, opacity: 1,
   attribution: 'Geographic reference © Esri'
 }).addTo(map);
 
@@ -1347,6 +1350,8 @@ class SmoothWRFOverlay {
         ? [[-2.0,[35,70,190]],[-1.0,[55,145,220]],[-0.25,[150,215,235]],[0,[238,242,245]],[0.25,[255,205,135]],[1.0,[235,105,65]],[2.0,[155,25,45]]]
       : this.type === 'inversion_925'
         ? [[-8,[30,64,175]],[-5,[37,99,235]],[-3,[56,189,248]],[-1,[165,243,252]],[0,[241,245,249]],[1,[254,240,138]],[2,[253,186,116]],[4,[249,115,22]],[6,[220,38,38]],[9,[126,34,206]]]
+       : this.type === 'fog_map'
+        ? [[0.5,[226,232,240]],[1,[203,213,225]],[1.5,[253,224,71]],[2,[249,115,22]]]
       : this.type === 'wind'
         ? [[0,[226,232,240]],[7.2,[125,211,252]],[14.4,[56,189,248]],[21.6,[34,197,94]],[28.8,[250,204,21]],[36,[249,115,22]],[54,[220,38,38]],[72,[126,34,206]]]
         : [[0.03,[219,234,254]],[0.5,[147,197,253]],[1,[56,189,248]],[2.5,[34,197,94]],[5,[234,179,8]],[10,[249,115,22]],[20,[220,38,38]],[40,[126,34,206]]];
@@ -1369,7 +1374,7 @@ class SmoothWRFOverlay {
     const inv = 1 / den, px = img.data;
     const isRain = this.type === 'rain' || this.type === 'rain_total';
     const isSnow = this.type === 'snow' || this.type === 'snow_total';
-    const isCloud = this.type === 'cloud';
+    const isCloud = this.type === 'cloud'; const isFog = this.type === 'fog_map';
     
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
@@ -1379,7 +1384,7 @@ class SmoothWRFOverlay {
         const wc = 1 - wa - wb;
         if (wa < -.002 || wb < -.002 || wc < -.002) continue;
         const val = wa * a.v + wb * b.v + wc * c.v;
-        if (!Number.isFinite(val) || (isRain && val <= 0) || (isSnow && val < 0.08) || (isCloud && val < 5)) continue;
+        if (!Number.isFinite(val) || (isRain && val <= 0) || (isSnow && val < 0.08) || (isCloud && val < 5) || (isFog && val < 0.5)) continue;
         const displayVal = isRain ? Math.max(val, 0.1) : val;
         const col = this.colorFor(displayVal), p = (y * w + x) * 4;
         px[p] = col[0]; px[p + 1] = col[1]; px[p + 2] = col[2];
@@ -1395,16 +1400,17 @@ class SmoothWRFOverlay {
     const field = this.type === 'temp' ? this.data.T2
       : this.type === 'rain' ? (this.data.RAIN_HOURLY || this.data.RAIN)
       : this.type === 'cloud' ? this.data.CLOUD
-      : (this.type === 'snow' || this.type === 'snow_total' || this.type === 'freezing_level' || this.type === 'vertical_velocity_700' || this.type === 'inversion_925') ? this.data.CUSTOM_FIELD
+      : (this.type === 'snow' || this.type === 'snow_total' || this.type === 'freezing_level' || this.type === 'vertical_velocity_700' || this.type === 'inversion_925' || this.type === 'fog_map') ? this.data.CUSTOM_FIELD
       : null;
     const vals = this.type === 'wind'
       ? (this.data.U10?.[this.index] || []).map((row, i) => row.map((u, j) => Math.hypot(Number(u), Number(this.data.V10?.[this.index]?.[i]?.[j])) * 3.6))
       : this.type === 'rain_total' ? getAccumulatedRain(this.data, this.index, rainHours) : field?.[this.index];
     if (this.type === 'wind') this.opacity = 0.44;
-    else if (this.type === 'cloud') this.opacity = 0.72;
+    else if (this.type === 'cloud') this.opacity = 0.55;
     else if (this.type === 'temp' || this.type === 'freezing_level' || this.type === 'inversion_925') this.opacity = 0.58 * temperatureOverlayOpacity;
+    else if (this.type === 'fog_map') this.opacity = 0.72;
     else if (this.type === 'snow' || this.type === 'snow_total') this.opacity = 0.62;
-    else this.opacity = 0.44;
+    else this.opacity = 0.38;
     const lat = this.data.lats;
     const lon = this.data.lons;
     
@@ -1460,7 +1466,7 @@ class SmoothWRFOverlay {
       this.ctx.putImageData(img, 0, 0);
     }
 
-    if (this.type !== 'wind' && this.type !== 'cloud') {
+    if (this.type !== 'wind' && this.type !== 'cloud' && this.type !== 'fog_map' && !((this.type === 'rain' || this.type === 'rain_total' || this.type === 'snow' || this.type === 'snow_total') && this.map.getZoom() < 11)) {
       const isPrecipField = this.type === 'rain' || this.type === 'rain_total' || this.type === 'snow' || this.type === 'snow_total';
       const isFzlField = this.type === 'freezing_level';
       const zoom = this.map.getZoom();
@@ -1523,22 +1529,13 @@ class SmoothWRFOverlay {
 
           if (isPrecipField) {
             const tw = this.ctx.measureText(label).width;
-            const pw = tw + 8;
-            const ph = fontSize + 4;
-            const rx = g.x - pw / 2;
-            const ry = g.y - ph / 2;
-            const r = 4;
-
+            const r = Math.max(11, tw / 2 + 4);
             this.ctx.beginPath();
-            if (typeof this.ctx.roundRect === 'function') {
-              this.ctx.roundRect(rx, ry, pw, ph, r);
-            } else {
-              this.ctx.rect(rx, ry, pw, ph);
-            }
-            this.ctx.fillStyle = 'rgba(9, 17, 30, 0.68)';
+            this.ctx.arc(g.x, g.y, r, 0, Math.PI * 2);
+            this.ctx.fillStyle = 'rgba(9, 17, 30, 0.38)';
             this.ctx.fill();
-            this.ctx.lineWidth = 0.8;
-            this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+            this.ctx.lineWidth = 0.7;
+            this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
             this.ctx.stroke();
 
             this.ctx.fillStyle = g.v >= 10 ? '#fde047' : '#ffffff';
@@ -1663,7 +1660,7 @@ class FogSymbolLayer {
     const t2 = D?.T2?.[index];
     const rhField = (D?.RH2 || D?.rh2 || D?.RH)?.[index];
     const q2Field = D?.Q2?.[index], psfcField = D?.PSFC?.[index];
-    const uField = D?.U10?.[index], vField = D?.V10?.[index];
+    const uField = D?.U10?.[index], vField = D?.V10?.[index]; const cloudField = D?.CLOUD?.[index];
     this.points = [];
     let strong = 0, possible = 0, checked = 0;
     const rows = Math.min(inversionGrid?.length || 0, D?.lats?.length || 0, D?.lons?.length || 0);
@@ -1673,10 +1670,10 @@ class FogSymbolLayer {
         const inversion = Number(inversionGrid[i][j]);
         const temp = Number(t2?.[i]?.[j]);
         const u = Number(uField?.[i]?.[j]), v = Number(vField?.[i]?.[j]);
-        if (!Number.isFinite(inversion) || inversion <= 0 || !Number.isFinite(temp) ||
+        if (!Number.isFinite(temp) ||
             !Number.isFinite(u) || !Number.isFinite(v)) continue;
         const windKmh = Math.hypot(u, v) * 3.6;
-        if (windKmh > 15 + 1e-6) continue;
+        if (windKmh > 30 + 1e-6) continue;
         // Dew point from Q2/PSFC when available (same formula as point panel).
         let td = null;
         const q2 = Number(q2Field?.[i]?.[j]);
@@ -1705,9 +1702,13 @@ class FogSymbolLayer {
         if (!Number.isFinite(rh) || td === null) continue;
         checked++;
         const spread = temp - td;
+        let cloud = Number(cloudField?.[i]?.[j]); if (Number.isFinite(cloud) && cloud > 0 && cloud <= 1.5) cloud *= 100;
+        const inversionFog = Number.isFinite(inversion) && inversion > 0 && windKmh <= 15;
+        const lowCloudFog = Number.isFinite(cloud) && cloud >= 80; // χαμηλή νέφωση/βουνά, ψυχρό μέτωπο
+        const advectionFog = windKmh > 15 && windKmh <= 30;
         let kind = null;
-        if (rh >= 95 && spread <= 1) kind = 'strong';
-        else if (rh >= 90 && rh < 95 && spread <= 2) kind = 'possible';
+        if (rh >= 95 && spread <= 1 && (inversionFog || lowCloudFog || advectionFog)) kind = 'strong';
+        else if (rh >= 90 && rh < 95 && spread <= 2 && (inversionFog || (Number.isFinite(cloud) && cloud >= 70) || advectionFog)) kind = 'possible';
         if (!kind) continue;
         const lat = Number(D.lats[i][j]), lon = Number(D.lons[i][j]);
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
@@ -1826,7 +1827,7 @@ function setMagnesiaMode(active, restoreField = true) {
     map.setMaxBounds(null); map.options.maxBoundsViscosity = 0;
     map.setMinZoom(0); map.setMaxZoom(13);
     cloudOverlay.setVisible(false);
-    map.setView(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, {animate:true});
+    map.fitBounds(REGIONAL_BOUNDS, {padding:[10,10], animate:true});
     renderData(Number($('timeSlider').value) || 0);
   }
   setTimeout(() => map.invalidateSize(), 250);
@@ -2048,7 +2049,7 @@ function renderData(index) {
   if (!Array.isArray(D.times) || !D.times.length) return;
   index = Math.max(0, Math.min(D.times.length - 1, index));
   const selectedField = getSelectedField();
-  if (selectedField !== 'inversion_925' || magnesiaModeActive) fogSymbols.clear();
+  if ((selectedField !== 'inversion_925' && selectedField !== 'fog_map') || magnesiaModeActive) fogSymbols.clear();
   if (selectedField === 'vertical_velocity_700') {
     const vertical = window.WRF_VERTICAL_VELOCITY_700;
     const recordIndex = getVerticalVelocityRecordIndex(index, D.times);
@@ -2085,7 +2086,7 @@ function renderData(index) {
     if (activeGridPoint && gridPointPanel.classList.contains('open')) updateGridPanel();
     return;
   }
-  if (selectedField === 'inversion_925') {
+  if (selectedField === 'inversion_925' || selectedField === 'fog_map') {
     const recordIndex = getUpperRecordIndex(index, D.times);
     cloudOverlay.setVisible(false);
     upperTempOverlay.setVisible(false);
@@ -2098,16 +2099,27 @@ function renderData(index) {
         const surface = Number(t2?.[i]?.[j]);
         return Number.isFinite(v) && Number.isFinite(surface) ? v - surface : NaN;
       }));
-      wrfOverlay.setData({lats:D.lats,lons:D.lons,CUSTOM_FIELD:[grid]},'inversion_925',0);
-      wrfOverlay.setVisible(true);
       const fog = fogSymbols.setData(D, index, grid);
       const cl=$('cloudLegend'); if(cl) cl.remove();
-      $('legendTitle').textContent = 'Αναστροφή θερμοκρασίας 925 hPa − 2m (°C)';
-      $('legendScale').style.background = 'linear-gradient(90deg,#1e40af,#2563eb,#38bdf8,#a5f3fc,#f1f5f9,#fef08a,#fdba74,#f97316,#dc2626,#7e22ce)';
-      $('legendLabels').innerHTML = '<span>−8</span><span>−5</span><span>−3</span><span>−1</span><span>0</span><span>+2</span><span>+4</span><span>+6</span><span>+9</span>';
+      if (selectedField === 'fog_map') {
+        const fogGrid = grid.map(row => row.map(() => 0));
+        for (const pt of fogSymbols.points) fogGrid[pt.i][pt.j] = pt.kind === 'strong' ? 2 : 1;
+        wrfOverlay.setData({lats:D.lats,lons:D.lons,CUSTOM_FIELD:[fogGrid]},'fog_map',0);
+        $('legendTitle').textContent = 'Ομίχλη ≡';
+        $('legendScale').style.background = 'linear-gradient(90deg,#e2e8f0,#cbd5e1,#fde047,#f97316)';
+        $('legendLabels').innerHTML = '<span>Πιθανή</span><span>Ομίχλη</span>';
+        const fn=$('legendFogNote'); if(fn) fn.innerHTML = '<b>Τι βλέπεις:</b> πού ο αέρας κοντά στο έδαφος είναι σχεδόν κορεσμένος και μπορεί να σχηματιστεί ομίχλη ή χαμηλή νέφωση.<br><br><span class="fog-glyph">≡</span><b>Ομίχλη:</b> υγρασία ≥95% και θερμοκρασία κοντά στο σημείο δρόσου (διαφορά ≤1°C), με αναστροφή και ασθενή άνεμο, ή χαμηλή νέφωση στα βουνά, ή ψυχρό μέτωπο/μεταφορά πάνω από ζεστή επιφάνεια.<br><span class="fog-glyph faint">≡</span><b>Πιθανή ομίχλη:</b> υγρασία 90–95% και διαφορά έως 2°C με ίδιες συνθήκες.<br><br><b>Τι προσφέρει:</b> βλέπεις πού η ορατότητα μπορεί να πέσει σε κάμπους, λακκούβες, βουνά και δρόμους, πρωί ή με μέτωπο.';
+      } else {
+        wrfOverlay.setData({lats:D.lats,lons:D.lons,CUSTOM_FIELD:[grid]},'inversion_925',0);
+        $('legendTitle').textContent = 'Αναστροφή θερμοκρασίας 925 hPa − 2m (°C)';
+        $('legendScale').style.background = 'linear-gradient(90deg,#1e40af,#2563eb,#38bdf8,#a5f3fc,#f1f5f9,#fef08a,#fdba74,#f97316,#dc2626,#7e22ce)';
+        $('legendLabels').innerHTML = '<span>−8</span><span>−5</span><span>−3</span><span>−1</span><span>0</span><span>+2</span><span>+4</span><span>+6</span><span>+9</span>';
+        const fn2=$('legendFogNote'); if(fn2) fn2.innerHTML = '<b>Τι βλέπεις:</b> πόσο θερμότερος είναι ο αέρας στα 925 hPa (περίπου 750 m) από την επιφάνεια στα 2 m.<br><br><b>Θετικές τιμές (+):</b> ψυχρός αέρας παγιδευμένος χαμηλά, αναστροφή. Πιθανή ομίχλη, παγετός σε κάμπους και λακκούβες, ρύποι κοντά στο έδαφος.<br><b>Αρνητικές τιμές (−):</b> κανονική κατάσταση, η θερμοκρασία πέφτει με το ύψος, ο αέρας αναμειγνύεται.<br><br><span class="fog-glyph">≡</span>Ομίχλη και <span class="fog-glyph faint">≡</span>πιθανή ομίχλη με κριτήρια υγρασίας, σημείου δρόσου και ανέμου.<br><br><b>Τι προσφέρει:</b> βλέπεις πού θα κρυώσει περισσότερο τη νύχτα και πού ο ψυχρός αέρας μένει παγιδευμένος.';
+      }
+      wrfOverlay.setVisible(true);
       status(fog.checked
-        ? `Αναστροφή + ομίχλη: ${fog.strong} σημεία πλέγματος με ομίχλη, ${fog.possible} με πιθανή ομίχλη (RH, T−Td, άνεμος ≤15 km/h, αναστροφή >0).`
-        : 'Αναστροφή θερμοκρασίας: δεν βρέθηκαν RH/Q2 για σύμβολα ομίχλης σε αυτό το βήμα.');
+        ? `Ομίχλη: ${fog.strong} σημεία πλέγματος με ομίχλη, ${fog.possible} με πιθανή ομίχλη (υγρασία, T−Td, υγρασία/σημείο δρόσου, με αναστροφή ή χαμηλή νέφωση/μέτωπο).`
+        : 'Ομίχλη: δεν βρέθηκαν RH/Q2 για σύμβολα ομίχλης σε αυτό το βήμα.');
     } catch(error) {
       fogSymbols.clear();
       wrfOverlay.setVisible(false);
@@ -2590,7 +2602,7 @@ $('satelliteToggle').addEventListener('change', e => {
   else setBaseMap('topo');
 });
 $('geoReferenceToggle').addEventListener('change', e => e.target.checked ? geoReference.addTo(map) : map.removeLayer(geoReference));
-$('wrfToggle').addEventListener('change', e => { wrfOverlay.setVisible(e.target.checked); if (!e.target.checked) fogSymbols.clear(); else if (getSelectedField() === 'inversion_925' && !magnesiaModeActive) renderData(Number($('timeSlider').value) || 0); if (!e.target.checked) windParticles.setData(getWRFData(), Number($('timeSlider').value), false); else if (getSelectedField() === 'wind') windParticles.setData(getWRFData(), Number($('timeSlider').value), true); });
+$('wrfToggle').addEventListener('change', e => { wrfOverlay.setVisible(e.target.checked); if (!e.target.checked) fogSymbols.clear(); else if ((getSelectedField() === 'inversion_925' || getSelectedField() === 'fog_map') && !magnesiaModeActive) renderData(Number($('timeSlider').value) || 0); if (!e.target.checked) windParticles.setData(getWRFData(), Number($('timeSlider').value), false); else if (getSelectedField() === 'wind') windParticles.setData(getWRFData(), Number($('timeSlider').value), true); });
 
 let timePlaybackTimer = null;
 function updatePlayButton() {
